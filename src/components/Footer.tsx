@@ -5,7 +5,7 @@ export default function Footer() {
     <footer className="border-t border-slate-800 py-12">
       <div className="mx-auto flex max-w-6xl flex-col gap-8 px-5 md:flex-row md:items-end md:justify-between">
         <div className="max-w-xl">
-          <p className="flex items-center gap-2 font-serif text-lg font-semibold text-white">
+          <p className="flex items-center gap-2 font-serif text-lg font-semibold text-ink">
             <MonitorPlay className="h-5 w-5 text-var-soft" aria-hidden /> El VAR de la Justicia
           </p>
           <p className="mt-3 font-serif text-xl italic text-slate-300">
@@ -19,7 +19,7 @@ export default function Footer() {
         </div>
         <a
           href="#inicio"
-          className="inline-flex items-center gap-2 self-start rounded-lg border border-slate-700 px-4 py-2 text-sm font-semibold text-slate-300 hover:border-pitch/60 hover:text-pitch md:self-auto"
+          className="inline-flex items-center gap-2 self-start rounded-lg border border-slate-700 px-4 py-2 text-sm font-semibold text-slate-300 hover:border-pitch/60 hover:text-pitch-deep md:self-auto"
         >
           <ArrowUp className="h-4 w-4" aria-hidden /> Volver al inicio
         </a>

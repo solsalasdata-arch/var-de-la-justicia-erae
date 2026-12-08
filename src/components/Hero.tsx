@@ -1,79 +1,198 @@
-import { Radio, ShieldCheck, Trophy } from 'lucide-react'
+import { ArrowRight, ArrowUpRight, Radio, Trophy } from 'lucide-react'
 import { pillars } from '../data/erae'
+import { scoreFactors } from '../data/caso'
 
-const panelTone = {
-  pitch: 'bg-pitch text-night',
-  var: 'bg-var text-night',
-  alert: 'bg-alert text-white',
+const base = import.meta.env.BASE_URL
+
+const shortLabel: Record<string, string> = {
+  'Registro policial previo': 'Registro',
+  'Código postal / territorio': 'Territorio',
+  'Nivel educativo': 'Educación',
+  'Entorno y contactos': 'Entorno',
+  'Situación laboral informal': 'Trabajo',
+}
+
+const total = scoreFactors.reduce((sum, f) => sum + f.weight, 0)
+const maxWeight = Math.max(...scoreFactors.map((f) => f.weight))
+const wrongShare = Math.round(
+  (scoreFactors.filter((f) => f.kind === 'erroneo').reduce((sum, f) => sum + f.weight, 0) / total) * 100,
+)
+
+function ScoreChart() {
+  return (
+    <div className="frost rounded-3xl p-5">
+      <div className="flex items-center justify-between gap-3">
+        <p className="text-sm font-semibold text-ink">Desglose del puntaje de Mateo</p>
+        <span className="rounded-full border border-slate-700 bg-white/70 px-2.5 py-1 font-mono text-xs font-semibold text-ink">
+          0,89
+        </span>
+      </div>
+      <div className="mt-4">
+        <ul
+          className="flex h-40 items-end justify-between gap-2.5"
+          aria-label="Peso de cada variable en el puntaje (centésimos)"
+        >
+          {scoreFactors.map((f) => (
+            <li key={f.label} className="flex h-full flex-1 flex-col items-center justify-end gap-1.5">
+              <span className="sr-only">
+                {f.label}: {Math.round(f.weight * 100)} centésimos
+                {f.kind === 'erroneo' ? ' (dato erróneo)' : ''}
+              </span>
+              <span aria-hidden className="font-mono text-[10px] font-semibold text-slate-300">
+                {Math.round(f.weight * 100)}
+              </span>
+              <div
+                aria-hidden
+                className={`w-full max-w-[22px] rounded-t-md ${
+                  f.kind === 'erroneo'
+                    ? 'bg-gradient-to-b from-kick to-alert'
+                    : 'bg-gradient-to-b from-[#B9B5AE] to-[#4A443E]'
+                }`}
+                style={{ height: `${(f.weight / maxWeight) * 74}%` }}
+              />
+              <span aria-hidden className="text-[10px] text-slate-400">
+                {shortLabel[f.label] ?? f.label}
+              </span>
+            </li>
+          ))}
+        </ul>
+      </div>
+    </div>
+  )
 }
 
 export default function Hero() {
   return (
-    <section id="inicio" className="tv-floodlights relative overflow-hidden pb-20 pt-24 sm:pt-28">
-      <div className="mx-auto max-w-6xl px-5">
-        <h1 className="tv-rise text-center font-serif text-4xl font-bold leading-tight tracking-tight text-white sm:text-5xl lg:text-6xl">
-          EL VAR DE LA JUSTICIA:{' '}
-          <span className="font-semibold text-slate-200">¿Quién arbitra cuando el algoritmo decide?</span>
-        </h1>
-        <p className="tv-rise mx-auto mt-5 max-w-2xl text-center text-lg leading-relaxed text-slate-300 [animation-delay:80ms]">
-          Inteligencia artificial, evaluación de riesgo y el Estándar de Revisabilidad Algorítmica Efectiva (ERAE) en el
-          proceso penal.
-        </p>
-
-        <div
-          role="group"
-          aria-label="Marcador: algoritmo contra ERAE"
-          className="tv-led tv-flash mt-10 overflow-hidden rounded-2xl border-4 border-slate-800 shadow-[0_24px_60px_rgba(0,0,0,0.6)] [animation-delay:200ms]"
-        >
-          <p className="flex items-center gap-2 bg-night px-5 py-2 text-sm font-semibold text-var-soft sm:text-base">
-            <Trophy className="h-4 w-4 shrink-0" aria-hidden />
-            <span>
-              1.<sup>er</sup> Premio Categoría Monografías · Congreso Internacional IA en la Justicia (Tucumán, Noviembre
-              2026)
-            </span>
+    <section id="inicio" className="tv-floodlights relative overflow-hidden pb-16 pt-28 lg:pb-10 lg:pt-32">
+      <div className="relative mx-auto max-w-6xl px-5 lg:min-h-[640px]">
+        {/* Titular */}
+        <div className="relative z-10 max-w-2xl">
+          <h1 className="tv-rise headline-gradient font-serif text-[clamp(2.9rem,7.4vw,6rem)] font-semibold uppercase leading-[0.92] tracking-[-0.035em]">
+            El VAR
+            <br />
+            de la Justicia
+          </h1>
+          <p className="tv-rise mt-6 max-w-[330px] text-[15px] leading-relaxed text-slate-400 [animation-delay:80ms]">
+            <span className="font-semibold text-slate-200">¿Quién arbitra cuando el algoritmo decide?</span>{' '}
+            Inteligencia artificial, evaluación de riesgo y el Estándar de Revisabilidad Algorítmica Efectiva (ERAE) en
+            el proceso penal.
           </p>
-
-          <div className="grid items-center gap-6 px-5 py-8 sm:px-10 md:grid-cols-[1fr_auto_1fr]">
-            <div className="text-center md:text-right">
-              <p className="font-tv text-2xl font-bold uppercase tracking-[0.15em] text-slate-400">Algoritmo</p>
-              <p className="font-mono text-6xl font-bold tabular-nums text-alert-soft sm:text-7xl">0,89</p>
-              <p className="font-tv text-lg uppercase tracking-wider text-slate-400">Riesgo sin explicar</p>
-            </div>
-            <p className="font-tv text-center text-3xl font-bold uppercase text-slate-400">vs</p>
-            <div className="text-center md:text-left">
-              <p className="font-tv text-2xl font-bold uppercase tracking-[0.15em] text-slate-400">Proceso penal</p>
-              <p className="font-tv text-7xl font-extrabold leading-none text-pitch sm:text-8xl">ERAE</p>
-              <p className="font-tv text-lg uppercase tracking-wider text-slate-300">Revisión antes de decidir</p>
-            </div>
-          </div>
-
-          <p className="font-tv border-y border-slate-800 bg-night/80 px-5 py-3 text-center text-xl font-bold uppercase tracking-wide text-white sm:text-2xl">
-            Estándar de Revisabilidad Algorítmica Efectiva
-          </p>
-
-          <div className="grid sm:grid-cols-3">
-            {pillars.map((p, i) => (
-              <div key={p.id} className={`tv-rise px-5 py-4 ${panelTone[p.color]}`} style={{ animationDelay: `${700 + i * 90}ms` }}>
-                <p className="font-tv text-2xl font-extrabold uppercase tracking-wide">{p.title.replace('Revisabilidad ', '')}</p>
-                <p className="text-sm font-medium">{p.tagline}</p>
-              </div>
-            ))}
+          <div className="tv-rise mt-7 flex flex-col gap-3 [animation-delay:160ms] sm:flex-row">
+            <a
+              href="#erae"
+              className="inline-flex items-center justify-center gap-2 rounded-xl bg-kick px-6 py-3.5 text-sm font-semibold text-white shadow-[0_12px_30px_-12px_rgba(242,100,30,0.8)] transition-colors hover:bg-kick-soft"
+            >
+              Explorar el Estándar ERAE <ArrowRight className="h-4 w-4" aria-hidden />
+            </a>
+            <a
+              href="#caso"
+              className="inline-flex items-center justify-center gap-2 rounded-xl border border-white bg-white/80 px-6 py-3.5 text-sm font-semibold text-ink shadow-sm transition-colors hover:bg-white"
+            >
+              <Radio className="h-4 w-4 text-alert" aria-hidden /> Seguir el caso Mateo
+            </a>
           </div>
         </div>
 
-        <div className="tv-rise mt-8 flex flex-col items-center justify-center gap-3 [animation-delay:1000ms] sm:flex-row">
-          <a
-            href="#erae"
-            className="inline-flex w-full items-center justify-center gap-2 rounded-lg bg-pitch px-6 py-3.5 font-semibold text-night transition-colors hover:bg-pitch-soft sm:w-auto"
+        {/* Imagen central: la pelota como estatua, bajo revisión VAR */}
+        <div className="relative mx-auto mt-10 w-[min(88vw,460px)] lg:absolute lg:left-[54%] lg:top-[-12px] lg:mt-0 lg:w-[500px] lg:-translate-x-1/2">
+          <figure
+            className="tv-slam relative [animation-delay:120ms]"
+            aria-label="Pelota de fútbol de bronce bajo revisión VAR"
           >
-            <ShieldCheck className="h-5 w-5" aria-hidden /> Explorar el Estándar ERAE
-          </a>
-          <a
-            href="#caso"
-            className="inline-flex w-full items-center justify-center gap-2 rounded-lg border border-slate-600 px-6 py-3.5 font-semibold text-white transition-colors hover:border-var hover:text-var-soft sm:w-auto"
-          >
-            <Radio className="h-5 w-5" aria-hidden /> Seguir el caso Mateo en vivo
-          </a>
+            <img
+              src={`${base}balon-bronce.svg`}
+              alt=""
+              className="relative w-full drop-shadow-[0_30px_40px_rgba(17,18,20,0.25)]"
+            />
+            {/* encuadre VAR */}
+            <div aria-hidden className="pointer-events-none absolute inset-x-[6%] top-[2%] h-[84%]">
+              <span className="absolute left-0 top-0 h-8 w-8 border-l-2 border-t-2 border-ink/70" />
+              <span className="absolute right-0 top-0 h-8 w-8 border-r-2 border-t-2 border-ink/70" />
+              <span className="absolute bottom-0 left-0 h-8 w-8 border-b-2 border-l-2 border-ink/70" />
+              <span className="absolute bottom-0 right-0 h-8 w-8 border-b-2 border-r-2 border-ink/70" />
+              <span className="absolute inset-y-[-6%] left-[63%] w-[3px] rounded-full bg-pitch shadow-[0_0_14px_rgba(215,242,58,0.9)]" />
+            </div>
+            <figcaption className="absolute left-[4%] top-[-4%] flex items-center gap-2 rounded-full bg-ink px-3 py-1.5 font-mono text-[11px] font-semibold uppercase tracking-wider text-white">
+              <span className="tv-pulse h-2 w-2 rounded-full bg-alert" aria-hidden /> Revisión VAR · 90:00
+            </figcaption>
+          </figure>
+        </div>
+
+        {/* Dato destacado */}
+        <div className="tv-rise mt-8 max-w-[220px] [animation-delay:300ms] lg:absolute lg:right-5 lg:top-2 lg:mt-0">
+          <p className="font-serif text-6xl font-light tracking-tight text-ink">{wrongShare}%</p>
+          <div className="mt-3 flex items-center gap-2">
+            <div className="flex -space-x-2">
+              {pillars.map((p) => {
+                const Icon = p.icon
+                return (
+                  <span
+                    key={p.id}
+                    title={p.title}
+                    className="grid h-9 w-9 place-items-center rounded-full border-2 border-white bg-[#D9D6D0] text-ink"
+                  >
+                    <Icon className="h-4 w-4" aria-hidden />
+                  </span>
+                )
+              })}
+            </div>
+            <a
+              href="#caso"
+              aria-label="Ver la auditoría del caso Mateo"
+              className="grid h-9 w-9 place-items-center rounded-full bg-white text-ink shadow-sm transition-colors hover:bg-pitch"
+            >
+              <ArrowUpRight className="h-4 w-4" aria-hidden />
+            </a>
+          </div>
+          <p className="mt-3 text-sm leading-snug text-slate-400">
+            del puntaje de riesgo de Mateo sale de un registro policial que no es suyo.
+          </p>
+        </div>
+
+        {/* Gráfico flotante */}
+        <div className="tv-rise mt-6 [animation-delay:420ms] lg:absolute lg:bottom-6 lg:right-5 lg:mt-0 lg:w-[330px]">
+          <ScoreChart />
+        </div>
+
+        {/* Tarjeta inferior izquierda */}
+        <div className="tv-rise mt-6 flex items-end gap-4 [animation-delay:500ms] lg:absolute lg:bottom-6 lg:left-5 lg:mt-0">
+          <div className="relative grid h-28 w-36 shrink-0 place-items-center overflow-hidden rounded-2xl bg-gradient-to-b from-[#3B8A47] to-[#1F5A2A]">
+            <svg viewBox="0 0 144 112" className="absolute inset-0 h-full w-full text-white/30" aria-hidden>
+              <rect x="6" y="6" width="132" height="100" fill="none" stroke="currentColor" />
+              <line x1="72" y1="6" x2="72" y2="106" stroke="currentColor" />
+              <circle cx="72" cy="56" r="18" fill="none" stroke="currentColor" />
+              <rect x="108" y="30" width="30" height="52" fill="none" stroke="currentColor" />
+            </svg>
+            <span className="absolute inset-y-0 left-[62%] w-0.5 bg-pitch" aria-hidden />
+            <a
+              href="#prologo"
+              aria-label="Ir al prólogo"
+              className="absolute right-2 top-2 grid h-7 w-7 place-items-center rounded-full bg-white text-ink"
+            >
+              <ArrowUpRight className="h-3.5 w-3.5" aria-hidden />
+            </a>
+          </div>
+          <div>
+            <p className="font-serif text-xl font-semibold uppercase leading-tight tracking-tight text-ink">
+              Revisar antes
+              <br />
+              <span className="text-slate-500">de decidir</span>
+            </p>
+            <a
+              href="#prologo"
+              className="mt-3 inline-block text-xs font-semibold uppercase tracking-wider text-ink underline underline-offset-4"
+            >
+              Empezar la previa
+            </a>
+          </div>
+        </div>
+
+        {/* Píldora del premio */}
+        <div className="mt-6 flex justify-center lg:absolute lg:bottom-6 lg:left-[46%] lg:mt-0 lg:-translate-x-1/2">
+          <p className="frost tv-rise flex w-fit items-center gap-2 rounded-2xl px-4 py-2.5 text-xs font-semibold text-slate-200 [animation-delay:560ms]">
+            <Trophy className="h-4 w-4 text-kick" aria-hidden /> 1.er Premio Monografías · IA en la Justicia,
+            Tucumán 2026
+          </p>
         </div>
       </div>
     </section>

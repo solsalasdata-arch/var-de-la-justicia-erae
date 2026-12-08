@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react'
-import { Menu, MonitorPlay, X } from 'lucide-react'
+import { ArrowUpRight, Menu, MonitorPlay, X } from 'lucide-react'
 
 const links = [
   { id: 'inicio', label: 'Inicio' },
@@ -47,25 +47,25 @@ export default function Navbar() {
     <nav
       aria-label="Navegación principal"
       className={`fixed inset-x-0 top-0 z-50 transition-colors duration-300 ${
-        scrolled || open ? 'border-b border-slate-800 bg-night/85 backdrop-blur-md' : 'bg-transparent'
+        scrolled || open ? 'border-b border-white/70 bg-mist/75 backdrop-blur-xl' : 'bg-transparent'
       }`}
     >
-      <div className="mx-auto flex h-16 max-w-6xl items-center justify-between px-5">
-        <a href="#inicio" className="flex items-center gap-2 text-white" onClick={() => setOpen(false)}>
-          <MonitorPlay className="h-5 w-5 text-var-soft" aria-hidden />
-          <span className="font-serif text-lg font-semibold tracking-tight">
-            El VAR de la <span className="text-pitch">Justicia</span>
+      <div className="mx-auto flex h-[72px] max-w-6xl items-center justify-between px-5">
+        <a href="#inicio" className="flex items-center gap-2.5 text-ink" onClick={() => setOpen(false)}>
+          <span className="grid h-8 w-8 place-items-center rounded-lg bg-ink text-pitch">
+            <MonitorPlay className="h-4 w-4" aria-hidden />
           </span>
+          <span className="font-serif text-base font-semibold tracking-tight">El VAR de la Justicia</span>
         </a>
 
-        <ul className="hidden items-center gap-1 md:flex">
+        <ul className="hidden items-center gap-0.5 rounded-full border border-white/80 bg-white/45 p-1 backdrop-blur-xl md:flex">
           {links.map(({ id, label }) => (
             <li key={id}>
               <a
                 href={`#${id}`}
                 aria-current={active === id ? 'true' : undefined}
                 className={`rounded-full px-3.5 py-1.5 text-sm font-medium transition-colors ${
-                  active === id ? 'bg-pitch/10 text-pitch' : 'text-slate-400 hover:text-white'
+                  active === id ? 'bg-white text-ink shadow-sm' : 'text-slate-400 hover:text-ink'
                 }`}
               >
                 {label}
@@ -73,6 +73,13 @@ export default function Navbar() {
             </li>
           ))}
         </ul>
+
+        <a
+          href="#caso"
+          className="hidden items-center gap-1.5 rounded-xl bg-ink px-4 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-slate-200 md:inline-flex"
+        >
+          Revisar la jugada <ArrowUpRight className="h-4 w-4" aria-hidden />
+        </a>
 
         <button
           type="button"
@@ -93,7 +100,7 @@ export default function Navbar() {
                 href={`#${id}`}
                 onClick={() => setOpen(false)}
                 className={`block rounded-lg px-3 py-2.5 text-sm font-medium ${
-                  active === id ? 'bg-pitch/10 text-pitch' : 'text-slate-300 hover:bg-slate-800'
+                  active === id ? 'bg-white text-ink' : 'text-slate-300 hover:bg-white/60'
                 }`}
               >
                 {label}
@@ -103,7 +110,7 @@ export default function Navbar() {
         </ul>
       )}
       <div aria-hidden className="absolute inset-x-0 bottom-0 h-0.5 bg-transparent">
-        <div className="h-full origin-left bg-pitch" style={{ transform: `scaleX(${progress})` }} />
+        <div className="h-full origin-left bg-kick" style={{ transform: `scaleX(${progress})` }} />
       </div>
     </nav>
   )

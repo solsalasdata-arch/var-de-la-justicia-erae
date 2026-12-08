@@ -69,9 +69,9 @@ export default function Prologue() {
               className={`rounded-lg px-3 py-2 text-sm font-semibold transition ${
                 side === id
                   ? id === 'cancha'
-                    ? 'bg-pitch text-night'
+                    ? 'bg-pitch text-ink'
                     : 'bg-alert text-white'
-                  : 'text-slate-400 hover:text-white'
+                  : 'text-slate-400 hover:text-ink'
               }`}
             >
               {label}
@@ -89,15 +89,15 @@ export default function Prologue() {
             <div className="pitch-lines absolute inset-0 -z-10 opacity-60" />
             <header className="mb-6 flex items-center justify-between gap-4">
               <div>
-                <h3 className="font-serif text-2xl font-semibold text-white">En la Cancha</h3>
-                <p className="mt-1 text-sm text-pitch">Minuto 90 · Año 2050</p>
+                <h3 className="font-serif text-2xl font-semibold text-ink">En la Cancha</h3>
+                <p className="mt-1 text-sm text-pitch-deep">Minuto 90 · Año 2050</p>
               </div>
-              <span className="inline-flex items-center gap-1.5 rounded-full border border-pitch/40 bg-pitch/10 px-3 py-1 font-mono text-xs font-semibold text-pitch">
+              <span className="inline-flex items-center gap-1.5 rounded-full border border-pitch/40 bg-pitch/10 px-3 py-1 font-mono text-xs font-semibold text-pitch-deep">
                 <Clock className="h-3.5 w-3.5" aria-hidden /> 90:00
               </span>
             </header>
 
-            <div className="relative mb-6 aspect-video overflow-hidden rounded-xl border border-pitch/30 bg-gradient-to-b from-evergreen to-night">
+            <div className="relative mb-6 aspect-video overflow-hidden rounded-xl border border-pitch/30 bg-gradient-to-b from-[#3B8A47] to-[#1F5A2A]">
               <svg viewBox="0 0 320 180" className="absolute inset-0 h-full w-full text-white/25" aria-hidden>
                 <rect x="6" y="6" width="308" height="168" fill="none" stroke="currentColor" strokeWidth="1.2" />
                 <rect x="226" y="40" width="88" height="100" fill="none" stroke="currentColor" strokeWidth="1.2" />
@@ -127,7 +127,7 @@ export default function Prologue() {
                   </>
                 ) : step === 3 ? (
                   <>
-                    <UserCheck className="h-3 w-3 text-pitch" aria-hidden /> Decisión humana
+                    <UserCheck className="h-3 w-3 text-pitch-deep" aria-hidden /> Decisión humana
                   </>
                 ) : (
                   <>
@@ -154,9 +154,9 @@ export default function Prologue() {
                         : 'border-dashed border-slate-800'
                   }`}
                 >
-                  <Icon className={`mt-0.5 h-5 w-5 shrink-0 ${i <= step ? 'text-pitch' : 'text-slate-400'}`} aria-hidden />
+                  <Icon className={`mt-0.5 h-5 w-5 shrink-0 ${i <= step ? 'text-pitch-deep' : 'text-slate-400'}`} aria-hidden />
                   <div>
-                    <p className={`text-sm font-semibold ${i <= step ? 'text-white' : 'text-slate-300'}`}>{title}</p>
+                    <p className={`text-sm font-semibold ${i <= step ? 'text-ink' : 'text-slate-300'}`}>{title}</p>
                     <p className="text-sm text-slate-400">{text}</p>
                   </div>
                 </li>
@@ -167,7 +167,7 @@ export default function Prologue() {
               {!finished ? (
                 <button
                   onClick={advance}
-                  className="inline-flex items-center gap-2 rounded-lg bg-pitch px-4 py-2 text-sm font-semibold text-night hover:bg-pitch-soft"
+                  className="inline-flex items-center gap-2 rounded-lg bg-pitch px-4 py-2 text-sm font-semibold text-ink hover:bg-pitch-soft"
                 >
                   <Eye className="h-4 w-4" aria-hidden />
                   {step === 2 && angle < angles.length - 1 ? 'Ver otro ángulo' : 'Revisar la jugada'}
@@ -191,7 +191,7 @@ export default function Prologue() {
           >
             <header className="mb-6 flex items-center justify-between gap-4">
               <div>
-                <h3 className="font-serif text-2xl font-semibold text-white">En el Juzgado</h3>
+                <h3 className="font-serif text-2xl font-semibold text-ink">En el Juzgado</h3>
                 <p className="mt-1 text-sm text-alert-soft">03:00 AM · Sala penal</p>
               </div>
               <span className="inline-flex items-center gap-1.5 rounded-full border border-alert/40 bg-alert/10 px-3 py-1 font-mono text-xs font-semibold text-alert-soft">
@@ -199,7 +199,7 @@ export default function Prologue() {
               </span>
             </header>
 
-            <div className="relative mb-6 overflow-hidden rounded-xl border border-alert/40 bg-ink p-5 shadow-[inset_0_0_60px_-20px] shadow-alert/40">
+            <div className="relative mb-6 overflow-hidden rounded-xl border border-alert/40 bg-paper p-5 shadow-[inset_0_0_60px_-20px] shadow-alert/40">
               <div className="mb-4 flex items-center justify-between font-mono text-[11px] uppercase tracking-wider text-slate-400">
                 <span>RISK-ASSESS v?.?</span>
                 <span className="flex items-center gap-1.5">
@@ -249,7 +249,7 @@ export default function Prologue() {
 
         <figure className="relative mx-auto mt-16 max-w-4xl overflow-hidden rounded-2xl border border-var/30 bg-gradient-to-br from-var/10 via-slate-850/60 to-pitch/10 p-8 sm:p-12">
           <Quote className="absolute -left-2 -top-2 h-24 w-24 text-var/10" aria-hidden />
-          <blockquote className="relative font-serif text-2xl italic leading-snug text-white sm:text-3xl">
+          <blockquote className="relative font-serif text-2xl italic leading-snug text-ink sm:text-3xl">
             “Una cifra puede expresar una probabilidad, pero nunca debe confundirse con una sentencia. La inteligencia
             artificial puede ser asistente de línea. <span className="not-italic text-var-soft">Nunca árbitro.</span>”
           </blockquote>

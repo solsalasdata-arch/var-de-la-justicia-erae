@@ -16,8 +16,8 @@ export default function Authors() {
 
         <div className="grid gap-6 md:grid-cols-2">
           <article className="card relative overflow-hidden p-6 sm:p-8">
-            <h3 className="font-serif text-3xl font-semibold text-white">Galilea Selena Churquina</h3>
-            <p className="mt-1 text-sm font-semibold text-pitch">Autora de la monografía</p>
+            <h3 className="font-serif text-3xl font-semibold text-ink">Galilea Selena Churquina</h3>
+            <p className="mt-1 text-sm font-semibold text-pitch-deep">Autora de la monografía</p>
             <ul className="mt-5 space-y-2.5 text-sm text-slate-300">
               <li className="flex gap-2.5">
                 <GraduationCap className="mt-0.5 h-4 w-4 shrink-0 text-slate-400" aria-hidden />
@@ -29,7 +29,7 @@ export default function Authors() {
               </li>
               <li className="flex gap-2.5">
                 <Mail className="mt-0.5 h-4 w-4 shrink-0 text-slate-400" aria-hidden />
-                <a href="mailto:degalilea03@gmail.com" className="font-mono text-pitch hover:underline">
+                <a href="mailto:degalilea03@gmail.com" className="font-mono text-pitch-deep hover:underline">
                   degalilea03@gmail.com
                 </a>
               </li>
@@ -37,7 +37,7 @@ export default function Authors() {
           </article>
 
           <article className="card relative overflow-hidden p-6 sm:p-8">
-            <h3 className="font-serif text-3xl font-semibold text-white">Lic. Sol Brenda Salas</h3>
+            <h3 className="font-serif text-3xl font-semibold text-ink">Lic. Sol Brenda Salas</h3>
             <p className="mt-1 text-sm font-semibold text-var-soft">Colaboración técnica en IA y Ciencia de Datos</p>
             <ul className="mt-5 space-y-2.5 text-sm text-slate-300">
               <li className="flex gap-2.5">
@@ -60,7 +60,7 @@ export default function Authors() {
           <Trophy className="absolute -bottom-6 -right-6 h-48 w-48 text-var/10" aria-hidden />
           <div className="relative">
             <div>
-              <h3 className="font-serif text-3xl font-bold text-white sm:text-4xl">
+              <h3 className="font-serif text-3xl font-bold text-ink sm:text-4xl">
                 1.<sup>er</sup> Premio · Categoría Monografías
               </h3>
               <p className="mt-1 text-sm font-semibold text-var-soft">Fallo oficial del Comité Evaluador</p>
