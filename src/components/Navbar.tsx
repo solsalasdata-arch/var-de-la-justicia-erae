@@ -5,6 +5,7 @@ const links = [
   { id: 'inicio', label: 'Inicio' },
   { id: 'prologo', label: 'Prólogo' },
   { id: 'caso', label: 'Caso Mateo' },
+  { id: 'balanza', label: 'Balanza 3D' },
   { id: 'erae', label: 'Estándar ERAE' },
   { id: 'autoras', label: 'Autoría' },
 ]
