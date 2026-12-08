@@ -1,8 +1,43 @@
-import { ArrowRight, ArrowUpRight, Radio, Trophy } from 'lucide-react'
+import { lazy, Suspense, useMemo, useState } from 'react'
+import { ArrowRight, ArrowUpRight, Move3d, Radio, Trophy } from 'lucide-react'
+import SceneBoundary from './three/SceneBoundary'
+import { hasWebGL, useInView, useReducedMotion } from '../hooks/useMediaFlags'
 import { pillars } from '../data/erae'
 import { scoreFactors } from '../data/caso'
 
 const base = import.meta.env.BASE_URL
+const BallScene = lazy(() => import('./three/BallScene'))
+
+/** Pelota 3D de bronce; mientras carga (o sin WebGL) se ve la ilustración estática. */
+function Ball3D() {
+  const reduced = useReducedMotion()
+  const webgl = useMemo(() => typeof window !== 'undefined' && hasWebGL(), [])
+  const { ref, inView } = useInView<HTMLDivElement>('0px')
+  const [ready, setReady] = useState(false)
+  return (
+    <div ref={ref} className="relative">
+      <img
+        src={`${base}balon-bronce.svg`}
+        alt=""
+        className={`relative w-full drop-shadow-[0_30px_40px_rgba(17,18,20,0.25)] transition-opacity duration-500 ${ready ? 'opacity-0' : 'opacity-100'}`}
+      />
+      {webgl && (
+        <div className={`absolute inset-0 touch-pan-y transition-opacity duration-700 ${ready ? 'opacity-100' : 'opacity-0'}`}>
+          <SceneBoundary fallback={null}>
+            <Suspense fallback={null}>
+              <BallScene active={inView} reduced={reduced} onReady={() => setReady(true)} />
+            </Suspense>
+          </SceneBoundary>
+        </div>
+      )}
+      {webgl && ready && (
+        <p className="pointer-events-none absolute bottom-[10%] left-1/2 flex -translate-x-1/2 items-center gap-1.5 whitespace-nowrap rounded-full bg-white/80 px-3 py-1 text-[11px] font-medium text-slate-300 backdrop-blur">
+          <Move3d className="h-3.5 w-3.5" aria-hidden /> Arrastrá para revisar la jugada
+        </p>
+      )}
+    </div>
+  )
+}
 
 const shortLabel: Record<string, string> = {
   'Registro policial previo': 'Registro',
@@ -99,11 +134,7 @@ export default function Hero() {
             className="tv-slam relative [animation-delay:120ms]"
             aria-label="Pelota de fútbol de bronce bajo revisión VAR"
           >
-            <img
-              src={`${base}balon-bronce.svg`}
-              alt=""
-              className="relative w-full drop-shadow-[0_30px_40px_rgba(17,18,20,0.25)]"
-            />
+            <Ball3D />
             {/* encuadre VAR */}
             <div aria-hidden className="pointer-events-none absolute inset-x-[6%] top-[2%] h-[84%]">
               <span className="absolute left-0 top-0 h-8 w-8 border-l-2 border-t-2 border-ink/70" />
