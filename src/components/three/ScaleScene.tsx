@@ -252,7 +252,7 @@ export default function ScaleScene({ running, reduced, ...rest }: ScaleSceneProp
       <directionalLight position={[3, 5, 4]} intensity={2} />
       <StudioEnv />
       <DragInvalidate />
-      <PresentationControls global={false} snap={!reduced} speed={1.2} polar={[-0.15, 0.25]} azimuth={[-0.6, 0.6]}>
+      <PresentationControls global={false} snap={!reduced} damping={reduced ? 0 : 0.25} speed={1.2} polar={[-0.15, 0.25]} azimuth={[-0.6, 0.6]}>
         <Scale reduced={reduced} {...rest} />
       </PresentationControls>
       <ContactShadows position={[0, -1.65, 0]} opacity={0.3} scale={6} blur={2.4} far={3} resolution={256} />

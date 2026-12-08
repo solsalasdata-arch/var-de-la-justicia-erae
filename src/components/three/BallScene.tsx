@@ -102,6 +102,7 @@ export default function BallScene({ active, reduced, onReady }: Props) {
         global={false}
         cursor
         snap={!reduced}
+        damping={reduced ? 0 : 0.25}
         speed={1.4}
         polar={[-0.5, 0.5]}
         azimuth={[-Infinity, Infinity]}
