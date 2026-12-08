@@ -5,7 +5,7 @@
 > Congreso Internacional *“Inteligencia Artificial en la Justicia: Innovación y Justicia”* · Tucumán, Argentina · 12-13 de noviembre de 2026.
 > Comité Evaluador: José Ignacio Pastores, Adolfo Iriarte Yanicelli y Ana María Basualdo.
 
-**🔗 Sitio en vivo:** https://solsalasdata-arch.github.io/var-de-la-justicia-erae/
+**🔗 Sitio en vivo:** https://var-de-la-justicia-erae.vercel.app
 
 Landing page interactiva que traduce a una experiencia web la monografía *El VAR de la Justicia: Inteligencia artificial, evaluación de riesgo y el Estándar de Revisabilidad Algorítmica Efectiva (ERAE) en el proceso penal*.
 
@@ -19,7 +19,7 @@ El proyecto cruza **Derecho Penal** e **Inteligencia Artificial / Ciencia de Dat
 
 | Sección | Contenido |
 | --- | --- |
-| `#inicio` | Hero tipo marcador LED de transmisión nocturna: **ALGORITMO 0,89 vs ERAE**, con las tres dimensiones del estándar, el reconocimiento del Congreso y accesos al estándar y al caso. Una barra de progreso de lectura acompaña el scroll en la navegación. |
+| `#inicio` | Hero claro estilo galería: titular **EL VAR DE LA JUSTICIA**, una pelota de bronce bajo revisión VAR, el dato del 35 %, el desglose del puntaje 0,89 de Mateo, el reconocimiento del Congreso y accesos al estándar y al caso. Una barra de progreso de lectura acompaña el scroll en la navegación. |
 | `#prologo` | *2050: El partido sin árbitro* vs. la sala penal a las 03:00 AM: repetición VAR paso a paso frente a un monitor que parpadea `0,89 / 1,00 — RIESGO ELEVADO` sin explicación posible. |
 | `#caso` | **Caso Mateo** narrado minuto a minuto en la **Sala VAR Jurídica**, con marcador en vivo y controles para pausar, adelantar o ver todo: carátula del expediente (hipotético), alerta algorítmica, pedido de prisión preventiva, auditoría técnica que abre la caja negra (registro erróneo, variables proxy, falta de validación local; el 35 % del puntaje sale de un registro policial que no es de Mateo), **prueba de sustracción argumental** con interruptor real y extracto de la resolución judicial humana, fundada en el principio de inocencia y el derecho penal de acto. |
 | `#erae` | El **VAR Jurídico** en cinco pasos (informe IA → revisión técnica → procesal → judicial → decisión humana) y las tres dimensiones inseparables del **ERAE** (revisabilidad técnica, procesal y judicial) con checklist interactivo, la propuesta normativa y un panel de jurisprudencia comparada y normativa argentina. |
@@ -30,7 +30,7 @@ El proyecto cruza **Derecho Penal** e **Inteligencia Artificial / Ciencia de Dat
 ## Stack
 
 - [Vite](https://vite.dev/) + [React](https://react.dev/) + TypeScript
-- [Tailwind CSS](https://tailwindcss.com/) (identidad de transmisión nocturna: Evergreen `#203627`, Lime Surge `#E8FF40` y carmesí `#C8102E` sobre `#101A14`)
+- [Tailwind CSS](https://tailwindcss.com/) (tema claro: fondo neutro `#E9E8E4`, tinta `#111214`, acento lima `#D7F23A`, naranja `#F2641E` para la acción principal y carmesí `#C8102E`)
 - [Lucide Icons](https://lucide.dev/)
 - Tipografías: [Geist](https://vercel.com/font) (titulares y texto) y Geist Mono (métricas y puntajes), vía Google Fonts
 
@@ -48,7 +48,7 @@ npm run lint
 
 ## Deploy
 
-Cada push a `main` dispara el workflow [`.github/workflows/deploy.yml`](.github/workflows/deploy.yml): corre `npm run lint` y `npm run build` y publica `dist/` en la rama `gh-pages`, que sirve **GitHub Pages**. Como `vite.config.ts` usa `base: './'`, el build también funciona en cualquier hosting estático (por ejemplo Vercel con el preset Vite).
+El sitio se publica en **Vercel** (proyecto conectado a este repositorio, preset Vite). Cada push a `main` genera un despliegue de producción en https://var-de-la-justicia-erae.vercel.app y cada rama o PR recibe una URL de vista previa.
 
 ## Estructura
 
@@ -57,6 +57,7 @@ src/
 ├── components/   Navbar, Hero, Prologue, CaseRelato, Erae, Chapter, SectionHeader, Authors, Footer
 ├── data/         caso.ts (Mateo y desglose del puntaje) · erae.ts (pilares, precedentes, normas)
 └── index.css     capa de Tailwind y utilidades del tema
+public/           favicon.svg · balon-bronce.svg (imagen del hero)
 ```
 
 ## Créditos
