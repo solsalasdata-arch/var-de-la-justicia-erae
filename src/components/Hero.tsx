@@ -138,7 +138,7 @@ export default function Hero() {
             </div>
             <a
               href="#caso"
-              aria-label="Ver la auditoría del caso Mateo"
+              aria-label="Seguir el caso Mateo"
               className="grid h-9 w-9 place-items-center rounded-full bg-white text-ink shadow-sm transition-colors hover:bg-pitch"
             >
               <ArrowUpRight className="h-4 w-4" aria-hidden />
@@ -190,8 +190,9 @@ export default function Hero() {
         {/* Píldora del premio */}
         <div className="mt-6 flex justify-center lg:absolute lg:bottom-6 lg:left-[46%] lg:mt-0 lg:-translate-x-1/2">
           <p className="frost tv-rise flex w-fit items-center gap-2 rounded-2xl px-4 py-2.5 text-xs font-semibold text-slate-200 [animation-delay:560ms]">
-            <Trophy className="h-4 w-4 text-kick" aria-hidden /> 1.er Premio Monografías · IA en la Justicia,
-            Tucumán 2026
+            <Trophy className="h-4 w-4 text-kick" aria-hidden /> 1.er Premio
+            <span className="lg:hidden xl:inline">Monografías · IA en la Justicia,</span>
+            <span className="hidden lg:inline xl:hidden">·</span> Tucumán 2026
           </p>
         </div>
       </div>
