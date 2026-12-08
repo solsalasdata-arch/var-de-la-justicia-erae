@@ -8,8 +8,8 @@ type Props = {
 }
 
 const toneClass = {
-  pitch: 'bg-pitch text-night',
-  var: 'bg-var text-night',
+  pitch: 'bg-pitch text-ink',
+  var: 'bg-var text-ink',
   alert: 'bg-alert text-white',
 }
 
@@ -17,7 +17,7 @@ export default function SectionHeader({ chapter, tone = 'pitch', title, intro }:
   return (
     <header className="mb-10 max-w-3xl">
       <div className="flex flex-wrap items-center gap-x-4 gap-y-3">
-        <span className={`font-tv rounded-sm px-3 py-1 text-lg font-extrabold uppercase leading-none tracking-wide ${toneClass[tone]}`}>
+        <span className={`font-tv rounded-full px-3.5 py-1.5 text-sm font-bold uppercase leading-none tracking-wide ${toneClass[tone]}`}>
           {chapter}
         </span>
         <h2 className="section-title">{title}</h2>

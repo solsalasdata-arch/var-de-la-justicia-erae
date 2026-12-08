@@ -39,10 +39,10 @@ const plays: MatchPlay[] = [
 ]
 
 const chip: Record<Tone, string> = {
-  pitch: 'bg-pitch text-night',
-  var: 'bg-var text-night',
+  pitch: 'bg-pitch text-ink',
+  var: 'bg-var text-ink',
   alert: 'bg-alert text-white',
-  slate: 'bg-slate-200 text-night',
+  slate: 'bg-slate-700 text-ink',
 }
 
 const indexOf = (id: string) => plays.findIndex((p) => p.id === id)
@@ -128,7 +128,7 @@ export default function CaseRelato() {
           Durante años corrió por una cancha de tierra con la camiseta de un club de inferiores. No llegó a primera: se
           lesionó, trabajó de repartidor, volvió al barrio. Nunca tuvo una causa penal.
         </p>
-        <div className="relative mt-5 rounded-lg bg-white p-5 text-night shadow-[0_12px_32px_rgba(0,0,0,0.35)]">
+        <div className="relative mt-5 rounded-lg bg-white p-5 text-ink shadow-[0_12px_32px_rgba(0,0,0,0.12)]">
           <span className="font-tv absolute -top-3 right-4 rotate-2 rounded-sm border-2 border-alert bg-white px-2 py-0.5 text-xs font-bold uppercase text-alert">
             Caso hipotético
           </span>
@@ -154,7 +154,7 @@ export default function CaseRelato() {
     ),
     fiscal: (
       <p>
-        El fiscal pide <strong className="text-white">prisión preventiva</strong>: dice que el algoritmo “refuerza” el
+        El fiscal pide <strong className="text-ink">prisión preventiva</strong>: dice que el algoritmo “refuerza” el
         peligro procesal. La defensa objeta. El juez duda.
       </p>
     ),
@@ -189,9 +189,9 @@ export default function CaseRelato() {
                 <HelpCircle className="mt-0.5 h-4 w-4 shrink-0 text-var-soft" aria-hidden />
               )}
               <div className="flex-1">
-                <p className="text-sm font-semibold text-white">
+                <p className="text-sm font-semibold text-ink">
                   {f.label}{' '}
-                  <span className={`font-tv ml-1 rounded-sm px-1.5 py-0.5 text-xs font-bold uppercase ${f.kind === 'erroneo' ? 'bg-alert text-white' : 'bg-var text-night'}`}>
+                  <span className={`font-tv ml-1 rounded-sm px-1.5 py-0.5 text-xs font-bold uppercase ${f.kind === 'erroneo' ? 'bg-alert text-white' : 'bg-var text-ink'}`}>
                     {f.kind === 'erroneo' ? 'Dato erróneo' : 'Variable proxy'}
                   </span>
                 </p>
@@ -210,7 +210,7 @@ export default function CaseRelato() {
           ))}
         </dl>
         <p>
-          <strong className="text-white">Hallazgo:</strong> el puntaje combina un registro que no pertenece a Mateo con
+          <strong className="text-ink">Hallazgo:</strong> el puntaje combina un registro que no pertenece a Mateo con
           condiciones sociales que funcionan como aproximaciones indirectas. Un sistema penal debe juzgar{' '}
           <em>conductas probadas, no semejanzas calculadas</em>.
         </p>
@@ -218,13 +218,13 @@ export default function CaseRelato() {
     ),
     sustraccion: (
       <div className="space-y-5">
-        <blockquote className="rounded-lg bg-white px-4 py-3 font-serif text-lg italic leading-snug text-night">
+        <blockquote className="rounded-lg bg-white px-4 py-3 font-serif text-lg italic leading-snug text-ink">
           “Si se elimina el resultado algorítmico del razonamiento judicial, ¿subsisten fundamentos fácticos y jurídicos
           independientes?”
         </blockquote>
         <div className="flex items-center justify-between gap-4 rounded-lg border border-slate-700 bg-night/60 p-4">
           <span>
-            <span id="switch-label" className="block text-sm font-semibold text-white">
+            <span id="switch-label" className="block text-sm font-semibold text-ink">
               Sustraer puntaje algorítmico del expediente
             </span>
             <span className="block text-xs text-slate-400">Retira el informe IA del razonamiento de la fiscalía</span>
@@ -267,17 +267,17 @@ export default function CaseRelato() {
         </div>
         {subtracted && (
           <div className="tv-rise">
-            <p className="mb-2 text-sm font-semibold text-pitch">Lo que sí consta en el expediente</p>
+            <p className="mb-2 text-sm font-semibold text-pitch-deep">Lo que sí consta en el expediente</p>
             <ul className="grid gap-1.5 text-sm text-slate-200 sm:grid-cols-2">
               {defenseFacts.map((f) => (
                 <li key={f} className="flex gap-2">
-                  <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-pitch" aria-hidden /> {f}
+                  <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-pitch-deep" aria-hidden /> {f}
                 </li>
               ))}
             </ul>
             <p className="mt-3">
               Retirado el puntaje, desaparecen las razones para restringir la libertad: indicio serio de que la decisión
-              habría sido <strong className="text-white">delegada materialmente</strong> en la herramienta.
+              habría sido <strong className="text-ink">delegada materialmente</strong> en la herramienta.
             </p>
           </div>
         )}
@@ -286,13 +286,13 @@ export default function CaseRelato() {
     resolucion: (
       <div className="space-y-4">
         <p>Minuto noventa y dos. El juez pide un cuarto intermedio. Cuando vuelve, no dice que el algoritmo miente: dice algo más preciso.</p>
-        <div className="relative rounded-lg bg-white p-5 text-night shadow-[0_12px_32px_rgba(0,0,0,0.35)]">
+        <div className="relative rounded-lg bg-white p-5 text-ink shadow-[0_12px_32px_rgba(0,0,0,0.12)]">
           <span className="font-tv absolute -top-3 right-4 rotate-2 rounded-sm border-2 border-alert bg-white px-2 py-0.5 text-xs font-bold uppercase text-alert">
             Caso hipotético
           </span>
           <p className="font-mono text-xs text-slate-600">Extracto de la resolución · Audiencia de medidas de coerción</p>
           <p className="font-tv text-lg font-extrabold uppercase tracking-wide">Resuelvo</p>
-          <p className="mt-1 text-lg font-semibold"><mark className="bg-pitch px-1 text-night">I. RECHAZAR el pedido de prisión preventiva.</mark> Mateo continuará el proceso en libertad.</p>
+          <p className="mt-1 text-lg font-semibold"><mark className="bg-pitch px-1 text-ink">I. RECHAZAR el pedido de prisión preventiva.</mark> Mateo continuará el proceso en libertad.</p>
           <p className="mt-1">II. Excluir el informe algorítmico como fundamento de la medida de coerción.</p>
         </div>
         <button
@@ -300,7 +300,7 @@ export default function CaseRelato() {
           aria-expanded={fullRes}
           aria-controls="resolucion-completa"
           onClick={() => setFullRes((v) => !v)}
-          className="inline-flex items-center gap-1.5 text-sm font-semibold text-pitch hover:text-pitch-soft"
+          className="inline-flex items-center gap-1.5 text-sm font-semibold text-pitch-deep hover:text-pitch-deep"
         >
           {fullRes ? 'Ocultar fundamentos' : 'Leer los fundamentos de la resolución'}
           <ChevronDown className={`h-4 w-4 transition-transform duration-200 ${fullRes ? 'rotate-180' : ''}`} aria-hidden />
@@ -313,7 +313,7 @@ export default function CaseRelato() {
           </p>
           <div>
             <p className="font-tv mb-2 text-base font-bold uppercase tracking-wide text-slate-300">Y considerando:</p>
-            <ol className="list-decimal space-y-2 pl-5 marker:font-mono marker:text-pitch">
+            <ol className="list-decimal space-y-2 pl-5 marker:font-mono marker:text-pitch-deep">
               <li>
                 Que rige el <strong>principio de inocencia</strong> (art. 18 CN; art. 8.2 CADH, art. 75 inc. 22 CN): la
                 prisión preventiva es excepcional, exige razones procesales concretas, necesidad y proporcionalidad, y no
@@ -362,12 +362,12 @@ export default function CaseRelato() {
 
         <div className="grid gap-6 lg:grid-cols-[minmax(0,4fr)_minmax(0,7fr)]">
           {/* Compact live bar (mobile) */}
-          <div className="sticky top-16 z-30 -mx-5 flex items-center gap-3 border-y border-slate-700 bg-ink/95 px-5 py-2.5 lg:hidden">
-            <span className="font-tv flex items-center gap-1.5 rounded-sm bg-alert px-2 py-0.5 text-sm font-bold uppercase text-white">
-              <span className={`h-2 w-2 rounded-full bg-white ${playing && !finished ? 'tv-pulse' : ''}`} />
+          <div className="sticky top-16 z-30 -mx-5 flex items-center gap-3 border-y border-slate-700 bg-paper/95 px-5 py-2.5 lg:hidden">
+            <span className="font-tv flex items-center gap-1.5 rounded-sm bg-alert px-2 py-0.5 text-sm font-bold uppercase text-ink">
+              <span className={`h-2 w-2 rounded-full bg-alert ${playing && !finished ? 'tv-pulse' : ''}`} />
               {finished ? 'Final' : 'Vivo'}
             </span>
-            <span className="font-mono text-base font-bold tabular-nums text-white">{current.minute}</span>
+            <span className="font-mono text-base font-bold tabular-nums text-ink">{current.minute}</span>
             <span className="min-w-0 flex-1">
               <span className="block h-2 overflow-hidden rounded-full bg-slate-800">
                 <span
@@ -378,7 +378,7 @@ export default function CaseRelato() {
               <span className="mt-0.5 block truncate text-xs text-slate-300">Fundamento: {support}%</span>
             </span>
             {finished ? (
-              <button type="button" onClick={reset} aria-label="Repetir el partido" className="grid h-11 w-11 place-items-center rounded-lg border border-slate-600 text-white">
+              <button type="button" onClick={reset} aria-label="Repetir el partido" className="grid h-11 w-11 place-items-center rounded-lg border border-slate-600 text-ink">
                 <RotateCcw className="h-4 w-4" aria-hidden />
               </button>
             ) : (
@@ -387,11 +387,11 @@ export default function CaseRelato() {
                   type="button"
                   onClick={() => setPlaying((v) => !v)}
                   aria-label={playing ? 'Pausar' : 'Reanudar'}
-                  className="grid h-11 w-11 place-items-center rounded-lg bg-white text-night"
+                  className="grid h-11 w-11 place-items-center rounded-lg bg-ink text-white"
                 >
                   {playing ? <Pause className="h-4 w-4" aria-hidden /> : <Play className="h-4 w-4" aria-hidden />}
                 </button>
-                <button type="button" onClick={next} aria-label="Siguiente jugada" className="grid h-11 w-11 place-items-center rounded-lg border border-slate-600 text-white">
+                <button type="button" onClick={next} aria-label="Siguiente jugada" className="grid h-11 w-11 place-items-center rounded-lg border border-slate-600 text-ink">
                   <SkipForward className="h-4 w-4" aria-hidden />
                 </button>
               </>
@@ -399,17 +399,17 @@ export default function CaseRelato() {
           </div>
 
           {/* Live scoreboard */}
-          <aside className="hidden h-fit overflow-hidden rounded-xl border-2 border-slate-700 bg-ink lg:sticky lg:top-24 lg:block">
-            <div className="font-tv flex items-center justify-between bg-alert px-4 py-2 text-lg font-bold uppercase tracking-wider text-white">
+          <aside className="hidden h-fit overflow-hidden rounded-xl border-2 border-slate-700 bg-paper lg:sticky lg:top-24 lg:block">
+            <div className="font-tv flex items-center justify-between bg-alert px-4 py-2 text-lg font-bold uppercase tracking-wider text-ink">
               <span className="flex items-center gap-2">
-                <span className={`h-2.5 w-2.5 rounded-full bg-white ${playing && !finished ? 'tv-pulse' : ''}`} />
+                <span className={`h-2.5 w-2.5 rounded-full bg-alert ${playing && !finished ? 'tv-pulse' : ''}`} />
                 {finished ? 'Final del partido' : 'En vivo · Sala VAR'}
               </span>
               <span className="font-mono text-base tabular-nums">{current.minute}</span>
             </div>
 
             <div className="border-b border-slate-800 px-5 py-4">
-              <p className="font-serif text-2xl font-semibold text-white">Mateo</p>
+              <p className="font-serif text-2xl font-semibold text-ink">Mateo</p>
               <p className="text-sm text-slate-400">Imputado · 23 años · sin antecedentes</p>
             </div>
 
@@ -445,7 +445,7 @@ export default function CaseRelato() {
                 <button
                   type="button"
                   onClick={() => setPlaying((v) => !v)}
-                  className="inline-flex min-h-[44px] items-center gap-2 rounded-lg bg-white px-4 text-sm font-semibold text-night hover:bg-slate-200"
+                  className="inline-flex min-h-[44px] items-center gap-2 rounded-lg bg-ink px-4 text-sm font-semibold text-white hover:bg-slate-200"
                 >
                   {playing ? <Pause className="h-4 w-4" aria-hidden /> : <Play className="h-4 w-4" aria-hidden />}
                   {playing ? 'Pausar' : 'Reanudar'}
@@ -455,7 +455,7 @@ export default function CaseRelato() {
                 <button
                   type="button"
                   onClick={next}
-                  className="inline-flex min-h-[44px] items-center gap-2 rounded-lg border border-slate-600 px-4 text-sm font-semibold text-white hover:border-var hover:text-var-soft"
+                  className="inline-flex min-h-[44px] items-center gap-2 rounded-lg border border-slate-600 px-4 text-sm font-semibold text-ink hover:border-var hover:text-var-soft"
                 >
                   <SkipForward className="h-4 w-4" aria-hidden /> Siguiente jugada
                 </button>
@@ -464,7 +464,7 @@ export default function CaseRelato() {
                 <button
                   type="button"
                   onClick={all}
-                  className="inline-flex min-h-[44px] items-center gap-2 rounded-lg px-3 text-sm font-semibold text-slate-300 hover:text-white"
+                  className="inline-flex min-h-[44px] items-center gap-2 rounded-lg px-3 text-sm font-semibold text-slate-300 hover:text-ink"
                 >
                   <FastForward className="h-4 w-4" aria-hidden /> Ver todo
                 </button>
@@ -473,7 +473,7 @@ export default function CaseRelato() {
                 <button
                   type="button"
                   onClick={reset}
-                  className="inline-flex min-h-[44px] items-center gap-2 rounded-lg border border-slate-600 px-4 text-sm font-semibold text-white hover:border-pitch hover:text-pitch"
+                  className="inline-flex min-h-[44px] items-center gap-2 rounded-lg border border-slate-600 px-4 text-sm font-semibold text-ink hover:border-pitch hover:text-pitch-deep"
                 >
                   <RotateCcw className="h-4 w-4" aria-hidden /> Repetir el partido
                 </button>
@@ -488,14 +488,14 @@ export default function CaseRelato() {
               return (
                 <li key={p.id} className="tv-rise grid grid-cols-[3.75rem_minmax(0,1fr)] gap-3 sm:grid-cols-[4.5rem_minmax(0,1fr)] sm:gap-4">
                   <div className="pt-1 text-right">
-                    <span className="font-mono text-lg font-bold tabular-nums text-white sm:text-xl">{p.minute}</span>
+                    <span className="font-mono text-lg font-bold tabular-nums text-ink sm:text-xl">{p.minute}</span>
                   </div>
                   <article className="rounded-xl border border-slate-800 bg-slate-850/70 p-4 sm:p-5">
                     <header className="flex flex-wrap items-center gap-x-3 gap-y-2">
                       <span className={`font-tv inline-flex items-center gap-1.5 rounded-sm px-2 py-0.5 text-sm font-bold uppercase tracking-wide ${chip[p.tone]}`}>
                         <Icon className="h-3.5 w-3.5" aria-hidden /> {p.label}
                       </span>
-                      <h3 className="font-tv text-xl font-bold uppercase leading-tight tracking-wide text-white sm:text-2xl">{p.title}</h3>
+                      <h3 className="font-tv text-xl font-bold uppercase leading-tight tracking-wide text-ink sm:text-2xl">{p.title}</h3>
                     </header>
                     <div className="mt-3 text-sm leading-relaxed text-slate-300 sm:text-[15px]">{bodies[p.id]}</div>
                   </article>

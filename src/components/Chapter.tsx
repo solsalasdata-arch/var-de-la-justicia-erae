@@ -22,7 +22,7 @@ export default function Chapter({ title, meta, defaultOpen = false, children }: 
           className="flex w-full items-center justify-between gap-4 px-5 py-4 text-left transition-colors hover:bg-slate-800/40 sm:px-6"
         >
           <span>
-            <span className="font-tv block text-2xl font-bold uppercase tracking-wide text-white sm:text-3xl">{title}</span>
+            <span className="font-tv block text-2xl font-bold uppercase tracking-wide text-ink sm:text-3xl">{title}</span>
             <span className="block text-sm text-slate-400">{meta}</span>
           </span>
           <ChevronDown

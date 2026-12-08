@@ -5,8 +5,8 @@ import Chapter from './Chapter'
 import { norms, pillars, precedents } from '../data/erae'
 
 const tone = {
-  pitch: { text: 'text-pitch', border: 'border-pitch', soft: 'border-pitch/50 bg-pitch/10', band: 'bg-pitch text-night', solid: 'bg-pitch' },
-  var: { text: 'text-var-soft', border: 'border-var', soft: 'border-var/50 bg-var/10', band: 'bg-var text-night', solid: 'bg-var' },
+  pitch: { text: 'text-pitch-deep', border: 'border-pitch', soft: 'border-pitch/50 bg-pitch/10', band: 'bg-pitch text-ink', solid: 'bg-pitch' },
+  var: { text: 'text-var-soft', border: 'border-var', soft: 'border-var/50 bg-var/10', band: 'bg-var text-ink', solid: 'bg-var' },
   alert: { text: 'text-alert-soft', border: 'border-alert', soft: 'border-alert/50 bg-alert/10', band: 'bg-alert text-white', solid: 'bg-alert' },
 }
 
@@ -32,7 +32,7 @@ export default function Erae() {
           tone="pitch"
           title={
             <>
-              Estándar de Revisabilidad Algorítmica Efectiva <span className="text-pitch">(ERAE)</span>
+              Estándar de Revisabilidad Algorítmica Efectiva <span className="text-pitch-deep">(ERAE)</span>
             </>
           }
           intro="El VAR Jurídico: tres revisiones inseparables antes de que un puntaje pese sobre la libertad de alguien."
@@ -82,7 +82,7 @@ export default function Erae() {
                           aria-checked={on}
                           onClick={() => toggle(key)}
                           className={`flex w-full items-start gap-2.5 rounded-lg border px-3 py-2 text-left text-sm transition-colors ${
-                            on ? `${t.soft} text-white` : 'border-slate-800 text-slate-300 hover:border-slate-600'
+                            on ? `${t.soft} text-ink` : 'border-slate-800 text-slate-300 hover:border-slate-600'
                           }`}
                         >
                           {on ? (
@@ -110,13 +110,13 @@ export default function Erae() {
 
         <div
           className={`mt-5 flex flex-col items-start justify-between gap-4 rounded-xl border-2 p-5 sm:flex-row sm:items-center ${
-            complete ? 'border-pitch bg-pitch/10' : 'border-slate-800 bg-ink'
+            complete ? 'border-pitch bg-pitch/10' : 'border-slate-800 bg-paper'
           }`}
           aria-live="polite"
         >
           <div>
             <p className="font-tv text-lg font-bold uppercase tracking-wide text-slate-300">Estado de la revisión</p>
-            <p className={`font-semibold ${complete ? 'text-pitch' : 'text-white'}`}>
+            <p className={`font-semibold ${complete ? 'text-pitch-deep' : 'text-ink'}`}>
               {complete
                 ? 'Revisabilidad efectiva: el resultado puede valorarse como un elemento sometido a control.'
                 : 'Revisabilidad incompleta: el puntaje no debería fundar una restricción de derechos.'}
@@ -127,12 +127,12 @@ export default function Erae() {
               <button
                 type="button"
                 onClick={() => setChecked({})}
-                className="inline-flex min-h-[40px] items-center gap-1.5 rounded-md px-3 py-2 text-xs text-slate-300 hover:bg-slate-800 hover:text-white"
+                className="inline-flex min-h-[40px] items-center gap-1.5 rounded-md px-3 py-2 text-xs text-slate-300 hover:bg-slate-800 hover:text-ink"
               >
                 <RotateCcw className="h-3.5 w-3.5" aria-hidden /> Reiniciar
               </button>
             )}
-            <span className={`font-mono text-3xl font-bold tabular-nums ${complete ? 'text-pitch' : 'text-var-soft'}`}>
+            <span className={`font-mono text-3xl font-bold tabular-nums ${complete ? 'text-pitch-deep' : 'text-var-soft'}`}>
               {doneChecks}/{totalChecks}
             </span>
           </div>
@@ -141,10 +141,10 @@ export default function Erae() {
         <ol aria-label="Cómo opera el VAR Jurídico" className="mt-12 grid gap-3 sm:grid-cols-5">
           {[
             ['Informe IA', 'Entra el puntaje', 'border-alert text-alert-soft'],
-            ['Técnica', '¿Qué mide y con qué error?', 'border-pitch text-pitch'],
-            ['Procesal', '¿La defensa pudo refutarlo?', 'border-pitch text-pitch'],
-            ['Judicial', '¿Hay razones propias?', 'border-pitch text-pitch'],
-            ['Decisión humana', 'Decide el juez, no el modelo', 'border-white text-white'],
+            ['Técnica', '¿Qué mide y con qué error?', 'border-pitch text-pitch-deep'],
+            ['Procesal', '¿La defensa pudo refutarlo?', 'border-pitch text-pitch-deep'],
+            ['Judicial', '¿Hay razones propias?', 'border-pitch text-pitch-deep'],
+            ['Decisión humana', 'Decide el juez, no el modelo', 'border-white text-ink'],
           ].map(([t, d, c], i) => (
             <li key={t} className={`border-t-4 pt-3 ${c.split(' ')[0]}`}>
               <p className="font-mono text-xs text-slate-400">0{i + 1}</p>
@@ -154,11 +154,11 @@ export default function Erae() {
           ))}
         </ol>
 
-        <figure className="mt-12 overflow-hidden rounded-xl shadow-[0_12px_32px_rgba(0,0,0,0.45)]">
-          <figcaption className="font-tv flex items-center gap-2 bg-pitch px-5 py-2 text-lg font-extrabold uppercase tracking-wide text-night">
+        <figure className="mt-12 overflow-hidden rounded-xl shadow-[0_12px_32px_rgba(0,0,0,0.12)]">
+          <figcaption className="font-tv flex items-center gap-2 bg-pitch px-5 py-2 text-lg font-extrabold uppercase tracking-wide text-ink">
             <BookOpen className="h-5 w-5" aria-hidden /> Propuesta normativa
           </figcaption>
-          <blockquote className="bg-white px-5 py-6 font-serif text-lg leading-relaxed text-night sm:px-8 sm:text-xl">
+          <blockquote className="bg-white px-5 py-6 font-serif text-lg leading-relaxed text-ink sm:px-8 sm:text-xl">
             <p className="max-w-[60ch]">
               <strong>Principio de revisión algorítmica procesal.</strong> La utilización de herramientas de inteligencia
               artificial en el proceso penal requiere transparencia técnica y plena facultad de contradicción sobre los
@@ -184,24 +184,24 @@ export default function Erae() {
                       }`}
                     >
                       <span>
-                        <span className="block font-serif text-base font-semibold italic text-white">{p.name}</span>
+                        <span className="block font-serif text-base font-semibold italic text-ink">{p.name}</span>
                         <span className="block text-xs text-slate-400">{p.court}</span>
                       </span>
-                      <span className="font-mono shrink-0 rounded-sm bg-var px-2 py-0.5 text-xs font-bold text-night">{p.year}</span>
+                      <span className="font-mono shrink-0 rounded-sm bg-var px-2 py-0.5 text-xs font-bold text-ink">{p.year}</span>
                     </button>
                   </li>
                 ))}
               </ul>
 
               <article key={selected.id} className="tv-rise h-fit rounded-lg bg-night/60 p-5 sm:p-6">
-                <h4 className="font-serif text-3xl font-semibold italic text-white">{selected.name}</h4>
+                <h4 className="font-serif text-3xl font-semibold italic text-ink">{selected.name}</h4>
                 <p className="mt-2 text-sm font-semibold text-var-soft">{selected.topic}</p>
                 <p className="mt-1 text-sm text-slate-400">
                   {selected.court} · <span className="font-mono text-slate-300">{selected.citation}</span>
                 </p>
                 <p className="mt-5 leading-relaxed text-slate-200">{selected.summary}</p>
                 <div className="mt-5 border-t border-slate-800 pt-4">
-                  <p className="mb-1 flex items-center gap-2 text-sm font-semibold text-pitch">
+                  <p className="mb-1 flex items-center gap-2 text-sm font-semibold text-pitch-deep">
                     <Gavel className="h-4 w-4" aria-hidden /> Aporte al ERAE
                   </p>
                   <p className="text-sm leading-relaxed text-slate-200">{selected.takeaway}</p>
@@ -215,7 +215,7 @@ export default function Erae() {
               {norms.map((n) => (
                 <article key={n.id} className="border-t-2 border-slate-700 pt-3">
                   <p className="font-tv text-base font-bold uppercase tracking-wide text-var-soft">{n.scope}</p>
-                  <h4 className="mt-1 font-serif text-xl font-semibold text-white">{n.name}</h4>
+                  <h4 className="mt-1 font-serif text-xl font-semibold text-ink">{n.name}</h4>
                   <p className="mt-2 text-sm leading-relaxed text-slate-300">{n.detail}</p>
                 </article>
               ))}
