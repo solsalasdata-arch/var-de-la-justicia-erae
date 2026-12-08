@@ -19,10 +19,10 @@ El proyecto cruza **Derecho Penal** e **Inteligencia Artificial / Ciencia de Dat
 
 | Sección | Contenido |
 | --- | --- |
-| `#inicio` | Hero tipo marcador LED de estadio: **ALGORITMO 0,89 vs ERAE**, con las tres dimensiones del estándar, el reconocimiento del Congreso y accesos al estándar y al caso. |
+| `#inicio` | Hero tipo marcador LED de transmisión nocturna: **ALGORITMO 0,89 vs ERAE**, con las tres dimensiones del estándar, el reconocimiento del Congreso y accesos al estándar y al caso. Una barra de progreso de lectura acompaña el scroll en la navegación. |
 | `#prologo` | *2050: El partido sin árbitro* vs. la sala penal a las 03:00 AM: repetición VAR paso a paso frente a un monitor que parpadea `0,89 / 1,00 — RIESGO ELEVADO` sin explicación posible. |
-| `#caso` | **Caso Mateo** narrado minuto a minuto en la **Sala VAR Jurídica**, con marcador en vivo y controles para pausar, adelantar o ver todo: alerta algorítmica, pedido de prisión preventiva, auditoría técnica que abre la caja negra (registro erróneo, variables proxy, falta de validación local), **prueba de sustracción argumental** con interruptor real y resolución judicial humana fundada en el principio de inocencia y el derecho penal de acto. |
-| `#erae` | Las tres dimensiones inseparables del **ERAE** (revisabilidad técnica, procesal y judicial) con checklist interactivo, la regla procesal propuesta y un panel de jurisprudencia comparada y normativa argentina. |
+| `#caso` | **Caso Mateo** narrado minuto a minuto en la **Sala VAR Jurídica**, con marcador en vivo y controles para pausar, adelantar o ver todo: carátula del expediente (hipotético), alerta algorítmica, pedido de prisión preventiva, auditoría técnica que abre la caja negra (registro erróneo, variables proxy, falta de validación local; el 35 % del puntaje sale de un registro policial que no es de Mateo), **prueba de sustracción argumental** con interruptor real y extracto de la resolución judicial humana, fundada en el principio de inocencia y el derecho penal de acto. |
+| `#erae` | El **VAR Jurídico** en cinco pasos (informe IA → revisión técnica → procesal → judicial → decisión humana) y las tres dimensiones inseparables del **ERAE** (revisabilidad técnica, procesal y judicial) con checklist interactivo, la propuesta normativa y un panel de jurisprudencia comparada y normativa argentina. |
 | `#autoras` | Autoría, colaboración interdisciplinaria y fallo oficial del Comité Evaluador. |
 
 **Jurisprudencia y normativa:** *State v. Loomis* (2016), *Ewert v. Canada* (2018), BVerfG (2023), *R (Bridges) v. South Wales Police* (2020), *Glukhin v. Rusia* (2023), *SCHUFA* (TJUE, 2023), *Bayarri vs. Argentina* (Corte IDH, 2008); arts. 18, 19, 43 y 75 inc. 22 CN, Ley 25.326, CPPF y Ley 27.785.
@@ -30,9 +30,9 @@ El proyecto cruza **Derecho Penal** e **Inteligencia Artificial / Ciencia de Dat
 ## Stack
 
 - [Vite](https://vite.dev/) + [React](https://react.dev/) + TypeScript
-- [Tailwind CSS](https://tailwindcss.com/) (tema *Dark Legal-Tech & Stadium Pitch*)
+- [Tailwind CSS](https://tailwindcss.com/) (identidad de transmisión nocturna: Evergreen `#203627`, Lime Surge `#E8FF40` y carmesí `#C8102E` sobre `#101A14`)
 - [Lucide Icons](https://lucide.dev/)
-- Tipografías: Fraunces (serif editorial), Inter y JetBrains Mono (métricas y puntajes)
+- Tipografías: [Geist](https://vercel.com/font) (titulares y texto) y Geist Mono (métricas y puntajes), vía Google Fonts
 
 Sin backend ni dependencias de datos externas: todo el contenido vive en `src/data/`.
 
@@ -46,15 +46,15 @@ npm run preview   # sirve dist/ en http://localhost:4173
 npm run lint
 ```
 
-## Deploy en Vercel
+## Deploy
 
-Importar el repositorio en Vercel: el preset **Vite** se detecta automáticamente (build `npm run build`, output `dist`).
+Cada push a `main` dispara el workflow [`.github/workflows/deploy.yml`](.github/workflows/deploy.yml): corre `npm run lint` y `npm run build` y publica `dist/` en la rama `gh-pages`, que sirve **GitHub Pages**. Como `vite.config.ts` usa `base: './'`, el build también funciona en cualquier hosting estático (por ejemplo Vercel con el preset Vite).
 
 ## Estructura
 
 ```
 src/
-├── components/   Navbar, Hero, Prologue, CaseRelato, Erae, Chapter, Authors, Footer
+├── components/   Navbar, Hero, Prologue, CaseRelato, Erae, Chapter, SectionHeader, Authors, Footer
 ├── data/         caso.ts (Mateo y desglose del puntaje) · erae.ts (pilares, precedentes, normas)
 └── index.css     capa de Tailwind y utilidades del tema
 ```
