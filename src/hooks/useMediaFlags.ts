@@ -14,12 +14,13 @@ export function useReducedMotion() {
 }
 
 let webglCache: boolean | null = null
-/** Detecta WebGL una sola vez; si no hay, se muestran las versiones estáticas. */
+/** Detecta WebGL 2 una sola vez; si no hay, se muestran las versiones estáticas. */
 export function hasWebGL() {
   if (webglCache !== null) return webglCache
   try {
     const canvas = document.createElement('canvas')
-    webglCache = !!(canvas.getContext('webgl2') || canvas.getContext('webgl'))
+    // three.js solo usa WebGL 2; con WebGL 1 se quedan las versiones estáticas
+    webglCache = !!canvas.getContext('webgl2')
   } catch {
     webglCache = false
   }

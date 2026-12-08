@@ -2,6 +2,7 @@ import { lazy, Suspense, useMemo, useState } from 'react'
 import { AlertOctagon, HelpCircle, Move3d, RotateCcw, Scale } from 'lucide-react'
 import SectionHeader from './SectionHeader'
 import { defenseFacts, scoreFactors } from '../data/caso'
+import SceneBoundary from './three/SceneBoundary'
 import { hasWebGL, useInView, useReducedMotion } from '../hooks/useMediaFlags'
 
 const ScaleScene = lazy(() => import('./three/ScaleScene'))
@@ -96,17 +97,19 @@ export default function Balanza() {
 
             <div className="absolute inset-0 touch-pan-y" role="img" aria-label={`Balanza de la justicia. Puntaje activo ${fmt(score)} frente a ${defenseFacts.length} hechos verificables de la defensa.`}>
               {webgl && seen ? (
-                <Suspense fallback={<FlatScale tilt={tilt} />}>
-                  <ScaleScene
-                    factors={scoreFactors}
-                    active={active}
-                    tilt={tilt}
-                    defenseCount={defenseFacts.length}
-                    running={inView}
-                    reduced={reduced}
-                    onToggle={toggle}
-                  />
-                </Suspense>
+                <SceneBoundary fallback={<FlatScale tilt={tilt} />}>
+                  <Suspense fallback={<FlatScale tilt={tilt} />}>
+                    <ScaleScene
+                      factors={scoreFactors}
+                      active={active}
+                      tilt={tilt}
+                      defenseCount={defenseFacts.length}
+                      running={inView}
+                      reduced={reduced}
+                      onToggle={toggle}
+                    />
+                  </Suspense>
+                </SceneBoundary>
               ) : (
                 <FlatScale tilt={tilt} />
               )}

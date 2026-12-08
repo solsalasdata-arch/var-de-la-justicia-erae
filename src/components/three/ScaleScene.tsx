@@ -3,6 +3,7 @@ import { Canvas, useFrame, useThree } from '@react-three/fiber'
 import { ContactShadows, PresentationControls } from '@react-three/drei'
 import * as THREE from 'three'
 import StudioEnv from './StudioEnv'
+import DragInvalidate from './DragInvalidate'
 import type { Factor } from '../../data/caso'
 
 const PIVOT_Y = 1.05
@@ -48,13 +49,47 @@ function Hanger({ children }: { children?: React.ReactNode }) {
   )
 }
 
+/** Recuerda si el último gesto sobre el canvas fue un arrastre (para no confundirlo con un toque). */
+function useDragGuard() {
+  const el = useThree((s) => s.gl.domElement)
+  const dragged = useRef(false)
+  useEffect(() => {
+    let x = 0
+    let y = 0
+    let down = false
+    const onDown = (e: PointerEvent) => {
+      down = true
+      dragged.current = false
+      x = e.clientX
+      y = e.clientY
+    }
+    const onMove = (e: PointerEvent) => {
+      if (down && Math.hypot(e.clientX - x, e.clientY - y) > 6) dragged.current = true
+    }
+    const onUp = () => {
+      down = false
+    }
+    el.addEventListener('pointerdown', onDown)
+    window.addEventListener('pointermove', onMove)
+    window.addEventListener('pointerup', onUp)
+    return () => {
+      el.removeEventListener('pointerdown', onDown)
+      window.removeEventListener('pointermove', onMove)
+      window.removeEventListener('pointerup', onUp)
+    }
+  }, [el])
+  return dragged
+}
+
 function FactorBlock({
   factor,
   x,
   on,
   reduced,
   onToggle,
+  dragged,
 }: {
+  dragged: React.RefObject<boolean>
   factor: Factor
   x: number
   on: boolean
@@ -80,6 +115,8 @@ function FactorBlock({
         position={[0, h / 2, 0]}
         onClick={(e) => {
           e.stopPropagation()
+          // si el gesto fue un arrastre para girar, no es un toque sobre el bloque
+          if (dragged.current || e.delta > 6) return
           onToggle()
         }}
         onPointerOver={() => (document.body.style.cursor = 'pointer')}
@@ -110,6 +147,7 @@ function Scale({ factors, active, tilt, defenseCount, reduced, onToggle }: Omit<
   const right = useRef<THREE.Group>(null)
   const angle = useRef(reduced ? tilt : 0)
   const invalidate = useThree((s) => s.invalidate)
+  const dragged = useDragGuard()
 
   useEffect(() => invalidate(), [tilt, active, invalidate])
 
@@ -168,6 +206,7 @@ function Scale({ factors, active, tilt, defenseCount, reduced, onToggle }: Omit<
               x={start + i * spacing}
               on={active[i]}
               reduced={reduced}
+              dragged={dragged}
               onToggle={() => onToggle(i)}
             />
           ))}
@@ -212,7 +251,8 @@ export default function ScaleScene({ running, reduced, ...rest }: ScaleSceneProp
       <ambientLight intensity={0.5} />
       <directionalLight position={[3, 5, 4]} intensity={2} />
       <StudioEnv />
-      <PresentationControls global={false} snap speed={1.2} polar={[-0.15, 0.25]} azimuth={[-0.6, 0.6]}>
+      <DragInvalidate />
+      <PresentationControls global={false} snap={!reduced} speed={1.2} polar={[-0.15, 0.25]} azimuth={[-0.6, 0.6]}>
         <Scale reduced={reduced} {...rest} />
       </PresentationControls>
       <ContactShadows position={[0, -1.65, 0]} opacity={0.3} scale={6} blur={2.4} far={3} resolution={256} />

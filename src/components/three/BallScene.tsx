@@ -3,6 +3,7 @@ import { Canvas, useFrame } from '@react-three/fiber'
 import { ContactShadows, PresentationControls } from '@react-three/drei'
 import * as THREE from 'three'
 import StudioEnv from './StudioEnv'
+import DragInvalidate from './DragInvalidate'
 
 /**
  * Pelota de fútbol de bronce: los paneles salen de un icosaedro truncado
@@ -96,10 +97,11 @@ export default function BallScene({ active, reduced, onReady }: Props) {
       <directionalLight position={[3, 4, 5]} intensity={2.2} />
       <directionalLight position={[-4, -1, 2]} intensity={0.6} color="#D7F23A" />
       <StudioEnv />
+      <DragInvalidate />
       <PresentationControls
         global={false}
         cursor
-        snap
+        snap={!reduced}
         speed={1.4}
         polar={[-0.5, 0.5]}
         azimuth={[-Infinity, Infinity]}

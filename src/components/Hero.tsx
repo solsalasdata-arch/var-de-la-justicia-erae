@@ -1,5 +1,6 @@
 import { lazy, Suspense, useMemo, useState } from 'react'
 import { ArrowRight, ArrowUpRight, Move3d, Radio, Trophy } from 'lucide-react'
+import SceneBoundary from './three/SceneBoundary'
 import { hasWebGL, useInView, useReducedMotion } from '../hooks/useMediaFlags'
 import { pillars } from '../data/erae'
 import { scoreFactors } from '../data/caso'
@@ -22,9 +23,11 @@ function Ball3D() {
       />
       {webgl && (
         <div className={`absolute inset-0 touch-pan-y transition-opacity duration-700 ${ready ? 'opacity-100' : 'opacity-0'}`}>
-          <Suspense fallback={null}>
-            <BallScene active={inView} reduced={reduced} onReady={() => setReady(true)} />
-          </Suspense>
+          <SceneBoundary fallback={null}>
+            <Suspense fallback={null}>
+              <BallScene active={inView} reduced={reduced} onReady={() => setReady(true)} />
+            </Suspense>
+          </SceneBoundary>
         </div>
       )}
       {webgl && ready && (
