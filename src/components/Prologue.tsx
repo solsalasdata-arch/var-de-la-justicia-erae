@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import { AlertTriangle, Camera, Clock, Eye, Flag, Quote, RotateCcw, Siren, Tv, UserCheck } from 'lucide-react'
 import SectionHeader from './SectionHeader'
-import { displayedScore } from '../data/caso'
+import { displayedScore, fullScore } from '../data/caso'
 
 type Side = 'cancha' | 'juzgado'
 
@@ -14,7 +14,7 @@ const replaySteps = [
 
 const angles = ['Cámara lateral', 'Cámara cenital', 'Cámara de arco']
 
-const bars = [0.42, 0.58, 0.31, 0.74, 0.89, 0.66, 0.51]
+const bars = [42, 58, 31, 74, null, 66, 51]
 
 export default function Prologue() {
   const [side, setSide] = useState<Side>('cancha')
@@ -209,8 +209,8 @@ export default function Prologue() {
                 {bars.map((b, i) => (
                   <div
                     key={i}
-                    style={{ height: `${b * 100}%` }}
-                    className={`flex-1 rounded-t ${b === 0.89 ? 'animate-blink bg-alert' : 'bg-alert/25'}`}
+                    style={{ height: `${b ?? fullScore.total}%` }}
+                    className={`flex-1 rounded-t ${b === null ? 'animate-blink bg-alert' : 'bg-alert/25'}`}
                   />
                 ))}
               </div>
