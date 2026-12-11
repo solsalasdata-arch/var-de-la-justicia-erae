@@ -74,17 +74,17 @@
 }
 
 @media print {
-  body:has(#ficha-erae) {
+  .print-review-sheet body {
     background: white;
   }
-  #root:has(#ficha-erae) > :not(main),
-  main:has(#ficha-erae) > :not(#erae),
-  #erae:has(#ficha-erae) > div > :not(#ficha-erae) {
+  .print-review-sheet #root > :not(main),
+  .print-review-sheet main > :not(#erae),
+  .print-review-sheet #erae > div > :not(#ficha-erae) {
     display: none;
   }
-  #erae:has(#ficha-erae),
-  #erae > div:has(#ficha-erae),
-  #ficha-erae {
+  .print-review-sheet #erae,
+  .print-review-sheet #erae > div,
+  .print-review-sheet #ficha-erae {
     max-width: none;
     border: 0;
     padding: 0;

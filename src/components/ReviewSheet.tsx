@@ -9,6 +9,13 @@ type Props = {
 }
 
 export default function ReviewSheet({ headingRef, isChecked, complete }: Props) {
+  const printSheet = () => {
+    const root = document.documentElement
+    root.classList.add('print-review-sheet')
+    window.addEventListener('afterprint', () => root.classList.remove('print-review-sheet'), { once: true })
+    window.print()
+  }
+
   return (
     <article id="ficha-erae" aria-labelledby="ficha-erae-titulo" className="rounded-2xl border border-slate-700 bg-paper p-5 sm:p-7">
       <div className="flex flex-wrap items-start justify-between gap-4">
@@ -21,7 +28,7 @@ export default function ReviewSheet({ headingRef, isChecked, complete }: Props) 
               : 'Quedan criterios sin verificar. La ficha te indica qué revisar antes de atribuirle valor al puntaje.'}
           </p>
         </div>
-        <button type="button" onClick={() => window.print()} className="inline-flex min-h-[44px] items-center gap-2 rounded-lg border border-slate-700 px-4 text-sm font-semibold text-ink hover:bg-night print:hidden">
+        <button type="button" onClick={printSheet} className="inline-flex min-h-[44px] items-center gap-2 rounded-lg border border-slate-700 px-4 text-sm font-semibold text-ink hover:bg-night print:hidden">
           <Printer className="h-4 w-4" aria-hidden /> Imprimir o guardar PDF
         </button>
       </div>
