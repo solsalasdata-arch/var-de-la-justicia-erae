@@ -1,5 +1,7 @@
 export type Factor = {
+  id: string
   label: string
+  shortLabel: string
   detail: string
   weight: number
   kind: 'erroneo' | 'proxy'
@@ -17,36 +19,57 @@ export const mateoProfile = [
 // Desglose ilustrativo del caso hipotético de la monografía.
 export const scoreFactors: Factor[] = [
   {
+    id: 'registro',
     label: 'Registro policial previo',
+    shortLabel: 'Registro',
     detail: 'Un antecedente cargado en la base que no corresponde a Mateo: fue atribuido por error a su legajo.',
-    weight: 0.31,
+    weight: 31,
     kind: 'erroneo',
   },
   {
+    id: 'territorio',
     label: 'Código postal / territorio',
+    shortLabel: 'Territorio',
     detail: 'Mayor presencia policial en el barrio genera más detenciones, que realimentan el modelo.',
-    weight: 0.22,
+    weight: 22,
     kind: 'proxy',
   },
   {
+    id: 'educacion',
     label: 'Nivel educativo',
+    shortLabel: 'Educación',
     detail: 'Una condición social convertida en variable matemática, sin vínculo con un hecho concreto.',
-    weight: 0.14,
+    weight: 14,
     kind: 'proxy',
   },
   {
+    id: 'entorno',
     label: 'Entorno y contactos',
+    shortLabel: 'Entorno',
     detail: 'Amistades, llamadas y lugares que frecuenta (incluida la cancha de los domingos).',
-    weight: 0.12,
+    weight: 12,
     kind: 'proxy',
   },
   {
+    id: 'trabajo',
     label: 'Situación laboral informal',
+    shortLabel: 'Trabajo',
     detail: 'Trabajo de reparto sin registración, leído como “inestabilidad”.',
-    weight: 0.1,
+    weight: 10,
     kind: 'proxy',
   },
 ]
+
+export const formatScore = (hundredths: number) => (hundredths / 100).toFixed(2).replace('.', ',')
+
+export function summarizeScore(factors: readonly Factor[]) {
+  const total = factors.reduce((sum, f) => sum + f.weight, 0)
+  const wrong = factors.reduce((sum, f) => sum + (f.kind === 'erroneo' ? f.weight : 0), 0)
+  return { total, wrongShare: total ? Math.round(wrong * 100 / total) : 0 }
+}
+
+export const fullScore = summarizeScore(scoreFactors)
+export const displayedScore = formatScore(fullScore.total)
 
 export const technicalGaps = [
   { k: 'Validación local', v: 'Ausente: el modelo no fue validado para la población donde se aplica' },
@@ -56,7 +79,7 @@ export const technicalGaps = [
 ]
 
 export const prosecutionGrounds = [
-  { label: 'Puntaje algorítmico 0,89 “refuerza” el peligro procesal', algorithmic: true },
+  { label: `Puntaje algorítmico ${displayedScore} “refuerza” el peligro procesal`, algorithmic: true },
   { label: 'Gravedad abstracta del hecho investigado', algorithmic: false },
 ]
 

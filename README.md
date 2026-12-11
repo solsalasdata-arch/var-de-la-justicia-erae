@@ -19,10 +19,11 @@ El proyecto cruza **Derecho Penal** e **Inteligencia Artificial / Ciencia de Dat
 
 | Sección | Contenido |
 | --- | --- |
-| `#inicio` | Hero claro estilo galería: titular **EL VAR DE LA JUSTICIA**, una pelota de bronce bajo revisión VAR, el dato del 35 %, el desglose del puntaje 0,89 de Mateo, el reconocimiento del Congreso y accesos al estándar y al caso. Una barra de progreso de lectura acompaña el scroll en la navegación. |
+| `#inicio` | Hero claro estilo galería: titular **EL VAR DE LA JUSTICIA**, una pelota de bronce con 3D opcional, el dato del 35 %, el desglose del puntaje 0,89 de Mateo, el reconocimiento del Congreso y accesos al estándar y al caso. Una barra de progreso de lectura acompaña el scroll en la navegación. |
 | `#prologo` | *2050: El partido sin árbitro* vs. la sala penal a las 03:00 AM: repetición VAR paso a paso frente a un monitor que parpadea `0,89 / 1,00 — RIESGO ELEVADO` sin explicación posible. |
 | `#caso` | **Caso Mateo** narrado minuto a minuto en la **Sala VAR Jurídica**, con marcador en vivo y controles para pausar, adelantar o ver todo: carátula del expediente (hipotético), alerta algorítmica, pedido de prisión preventiva, auditoría técnica que abre la caja negra (registro erróneo, variables proxy, falta de validación local; el 35 % del puntaje sale de un registro policial que no es de Mateo), **prueba de sustracción argumental** con interruptor real y extracto de la resolución judicial humana, fundada en el principio de inocencia y el derecho penal de acto. |
 | `#erae` | El **VAR Jurídico** en cinco pasos (informe IA → revisión técnica → procesal → judicial → decisión humana) y las tres dimensiones inseparables del **ERAE** (revisabilidad técnica, procesal y judicial) con checklist interactivo, la propuesta normativa y un panel de jurisprudencia comparada y normativa argentina. |
+| `#balanza` | Desglose interactivo del puntaje ficticio: quitá el dato erróneo, probá la sustracción y compará los escenarios. Los controles HTML funcionan con o sin 3D. |
 | `#autoras` | Autoría, colaboración interdisciplinaria y fallo oficial del Comité Evaluador. |
 
 **Jurisprudencia y normativa:** *State v. Loomis* (2016), *Ewert v. Canada* (2018), BVerfG (2023), *R (Bridges) v. South Wales Police* (2020), *Glukhin v. Rusia* (2023), *SCHUFA* (TJUE, 2023), *Bayarri vs. Argentina* (Corte IDH, 2008); arts. 18, 19, 43 y 75 inc. 22 CN, Ley 25.326, CPPF y Ley 27.785.
@@ -32,29 +33,38 @@ El proyecto cruza **Derecho Penal** e **Inteligencia Artificial / Ciencia de Dat
 - [Vite](https://vite.dev/) + [React](https://react.dev/) + TypeScript
 - [Tailwind CSS](https://tailwindcss.com/) (tema claro: fondo neutro `#E9E8E4`, tinta `#111214`, acento lima `#D7F23A`, naranja `#F2641E` para la acción principal y carmesí `#C8102E`)
 - [Lucide Icons](https://lucide.dev/)
-- Tipografías: [Geist](https://vercel.com/font) (titulares y texto) y Geist Mono (métricas y puntajes), vía Google Fonts
+- Three.js, React Three Fiber y Drei para las dos escenas 3D. Sin WebGL 2 o si falla una escena, se muestra una alternativa 2D. Con movimiento reducido no hay giro automático ni transiciones animadas; el relato siempre se inicia a pedido.
+- Tipografías: [Geist](https://vercel.com/font) y Geist Mono, servidas localmente.
 
 Sin backend ni dependencias de datos externas: todo el contenido vive en `src/data/`.
 
 ## Desarrollo local
 
 ```bash
-npm install
+nvm use           # Node 24, la misma versión mayor que CI
+npm ci
 npm run dev       # servidor de desarrollo
 npm run build     # type-check + build de producción en dist/
 npm run preview   # sirve dist/ en http://localhost:4173
 npm run lint
+npm test
+npx playwright install chromium
+npm run test:e2e  # usa dist/; ejecutar npm run build antes
+npm run report:size # mide por separado el JS inicial y el 3D diferido
 ```
 
 ## Deploy
 
 El sitio se publica en **Vercel** (proyecto conectado a este repositorio, preset Vite). Cada push a `main` genera un despliegue de producción en https://var-de-la-justicia-erae.vercel.app y cada rama o PR recibe una URL de vista previa.
 
+Vercel y CI usan Node 24. Las cabeceras están en `vercel.json`; los smoke tests aplican localmente la misma política. El resumen de CI registra los tamaños inicial y diferido (bytes y gzip), sin umbrales de bloqueo hasta contar con una línea base.
+
 ## Estructura
 
 ```
 src/
-├── components/   Navbar, Hero, Prologue, CaseRelato, Erae, Chapter, SectionHeader, Authors, Footer
+├── components/   Portada, relato, balanza, ERAE y escenas en three/
+├── hooks/        Reproducción del relato y preferencias del dispositivo
 ├── data/         caso.ts (Mateo y desglose del puntaje) · erae.ts (pilares, precedentes, normas)
 └── index.css     capa de Tailwind y utilidades del tema
 public/           favicon.svg · balon-bronce.svg (imagen del hero)

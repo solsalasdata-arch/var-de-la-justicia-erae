@@ -4,6 +4,7 @@ import { ContactShadows, PresentationControls } from '@react-three/drei'
 import * as THREE from 'three'
 import StudioEnv from './StudioEnv'
 import DragInvalidate from './DragInvalidate'
+import SceneLifecycle from './SceneLifecycle'
 import type { Factor } from '../../data/caso'
 
 const PIVOT_Y = 1.05
@@ -12,12 +13,14 @@ const HANG = 1.05
 
 export type ScaleSceneProps = {
   factors: Factor[]
-  active: boolean[]
+  active: ReadonlySet<string>
   tilt: number
   defenseCount: number
   running: boolean
   reduced: boolean
-  onToggle: (i: number) => void
+  onToggle: (id: string) => void
+  onReady: () => void
+  onFailure: () => void
 }
 
 const bronze = { color: '#B07A43', metalness: 0.85, roughness: 0.35 }
@@ -97,7 +100,7 @@ function FactorBlock({
   onToggle: () => void
 }) {
   const ref = useRef<THREE.Group>(null)
-  const h = factor.weight * 2.3
+  const h = factor.weight * 0.023
   const wrong = factor.kind === 'erroneo'
   const invalidate = useThree((s) => s.invalidate)
   useFrame((_, dt) => {
@@ -141,7 +144,7 @@ function FactorBlock({
   )
 }
 
-function Scale({ factors, active, tilt, defenseCount, reduced, onToggle }: Omit<ScaleSceneProps, 'running'>) {
+function Scale({ factors, active, tilt, defenseCount, reduced, onToggle }: Omit<ScaleSceneProps, 'running' | 'onReady' | 'onFailure'>) {
   const beam = useRef<THREE.Group>(null)
   const left = useRef<THREE.Group>(null)
   const right = useRef<THREE.Group>(null)
@@ -149,13 +152,11 @@ function Scale({ factors, active, tilt, defenseCount, reduced, onToggle }: Omit<
   const invalidate = useThree((s) => s.invalidate)
   const dragged = useDragGuard()
 
-  useEffect(() => invalidate(), [tilt, active, invalidate])
+  useEffect(() => invalidate(), [tilt, active, reduced, invalidate])
 
-  useFrame((state, dt) => {
+  useFrame((_, dt) => {
     angle.current = reduced ? tilt : THREE.MathUtils.damp(angle.current, tilt, 3.2, dt)
-    // leve vaivén, como una balanza real que nunca termina de quedarse quieta
-    const sway = reduced ? 0 : Math.sin(state.clock.elapsedTime * 1.6) * 0.006
-    const a = angle.current + sway
+    const a = angle.current
     if (beam.current) beam.current.rotation.z = a
     const c = Math.cos(a)
     const s = Math.sin(a)
@@ -201,13 +202,13 @@ function Scale({ factors, active, tilt, defenseCount, reduced, onToggle }: Omit<
         <Hanger>
           {factors.map((f, i) => (
             <FactorBlock
-              key={f.label}
+              key={f.id}
               factor={f}
               x={start + i * spacing}
-              on={active[i]}
+              on={active.has(f.id)}
               reduced={reduced}
               dragged={dragged}
-              onToggle={() => onToggle(i)}
+              onToggle={() => onToggle(f.id)}
             />
           ))}
         </Hanger>
@@ -239,21 +240,22 @@ function FitCamera() {
   return null
 }
 
-export default function ScaleScene({ running, reduced, ...rest }: ScaleSceneProps) {
+export default function ScaleScene({ running, reduced, onReady, onFailure, ...rest }: ScaleSceneProps) {
   return (
     <Canvas
       dpr={[1, 1.75]}
-      frameloop={running && !reduced ? 'always' : 'demand'}
+      frameloop="demand"
       camera={{ position: [0, 0.4, 7], fov: 40 }}
       gl={{ antialias: true, alpha: true, powerPreference: 'low-power' }}
     >
+      <SceneLifecycle onReady={onReady} onFailure={onFailure} />
       <FitCamera />
       <ambientLight intensity={0.5} />
       <directionalLight position={[3, 5, 4]} intensity={2} />
       <StudioEnv />
       <DragInvalidate />
       <PresentationControls global={false} snap={!reduced} damping={reduced ? 0 : 0.25} speed={1.2} polar={[-0.15, 0.25]} azimuth={[-0.6, 0.6]}>
-        <Scale reduced={reduced} {...rest} />
+        <Scale reduced={reduced || !running} {...rest} />
       </PresentationControls>
       <ContactShadows position={[0, -1.65, 0]} opacity={0.3} scale={6} blur={2.4} far={3} resolution={256} />
     </Canvas>

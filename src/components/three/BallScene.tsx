@@ -4,6 +4,7 @@ import { ContactShadows, PresentationControls } from '@react-three/drei'
 import * as THREE from 'three'
 import StudioEnv from './StudioEnv'
 import DragInvalidate from './DragInvalidate'
+import SceneLifecycle from './SceneLifecycle'
 
 /**
  * Pelota de fútbol de bronce: los paneles salen de un icosaedro truncado
@@ -82,17 +83,17 @@ function Ball({ spin }: { spin: boolean }) {
   )
 }
 
-type Props = { active: boolean; reduced: boolean; onReady?: () => void }
+type Props = { active: boolean; reduced: boolean; onReady: () => void; onFailure: () => void }
 
-export default function BallScene({ active, reduced, onReady }: Props) {
+export default function BallScene({ active, reduced, onReady, onFailure }: Props) {
   return (
     <Canvas
       dpr={[1, 1.75]}
       frameloop={active && !reduced ? 'always' : 'demand'}
       camera={{ position: [0, 0, 3.9], fov: 38 }}
       gl={{ antialias: true, alpha: true, powerPreference: 'low-power' }}
-      onCreated={() => onReady?.()}
     >
+      <SceneLifecycle onReady={onReady} onFailure={onFailure} />
       <ambientLight intensity={0.35} />
       <directionalLight position={[3, 4, 5]} intensity={2.2} />
       <directionalLight position={[-4, -1, 2]} intensity={0.6} color="#D7F23A" />
@@ -107,7 +108,7 @@ export default function BallScene({ active, reduced, onReady }: Props) {
         polar={[-0.5, 0.5]}
         azimuth={[-Infinity, Infinity]}
       >
-        <Ball spin={!reduced} />
+        <Ball spin={active && !reduced} />
       </PresentationControls>
       <ContactShadows position={[0, -1.15, 0]} opacity={0.35} scale={4} blur={2.6} far={2} frames={1} />
     </Canvas>

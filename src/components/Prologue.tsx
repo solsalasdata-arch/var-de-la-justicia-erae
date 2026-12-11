@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { AlertTriangle, Camera, Clock, Eye, Flag, Quote, RotateCcw, Siren, Tv, UserCheck } from 'lucide-react'
 import SectionHeader from './SectionHeader'
+import { displayedScore } from '../data/caso'
 
 type Side = 'cancha' | 'juzgado'
 
@@ -214,7 +215,7 @@ export default function Prologue() {
                 ))}
               </div>
               <div className="mt-5 border-t border-slate-800 pt-4 text-center">
-                <p className="animate-blink font-mono text-3xl font-bold text-alert sm:text-4xl">0,89 / 1,00</p>
+                <p className="animate-blink font-mono text-3xl font-bold text-alert sm:text-4xl">{displayedScore} / 1,00</p>
                 <p className="mt-1 font-mono text-sm font-semibold tracking-[0.3em] text-alert-soft">— RIESGO ELEVADO</p>
               </div>
             </div>

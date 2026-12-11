@@ -1,0 +1,80 @@
+import { expect, test } from '@playwright/test'
+import { readFileSync } from 'node:fs'
+
+const headers = Object.fromEntries(JSON.parse(readFileSync(new URL('../vercel.json', import.meta.url))).headers[0].headers
+  .map(({ key, value }) => [key, value]))
+
+test.beforeEach(async ({ page }) => {
+  await page.route('**/', async (route) => {
+    const response = await route.fetch()
+    await route.fulfill({ response, headers: { ...response.headers(), ...headers } })
+  })
+})
+
+for (const viewport of [{ width: 390, height: 844 }, { width: 1440, height: 950 }]) {
+  test(`lectura por teclado sin WebGL a ${viewport.width}px`, async ({ page }) => {
+    const errors = []
+    const external = []
+    await page.setViewportSize(viewport)
+    await page.emulateMedia({ reducedMotion: 'reduce' })
+    await page.addInitScript(() => {
+      const getContext = HTMLCanvasElement.prototype.getContext
+      HTMLCanvasElement.prototype.getContext = function (type, ...args) {
+        return type.startsWith('webgl') ? null : getContext.call(this, type, ...args)
+      }
+      window.addEventListener('securitypolicyviolation', (event) => console.error(event.violatedDirective))
+    })
+    page.on('pageerror', (error) => errors.push(error.message))
+    page.on('console', (message) => { if (message.type() === 'error') errors.push(message.text()) })
+    page.on('request', (request) => {
+      if (new URL(request.url()).hostname !== '127.0.0.1') external.push(request.url())
+    })
+    await page.goto('/#caso')
+    await expect(page).toHaveURL(/#caso$/)
+    await expect(page.locator('html')).toHaveCSS('scroll-behavior', 'auto')
+    await expect(page.getByRole('button', { name: 'Iniciar relato' })).toBeVisible()
+    const reveal = page.getByRole('button', { name: 'Ver todo' })
+    await reveal.focus()
+    await page.keyboard.press('Enter')
+    await expect(page.getByRole('button', { name: 'Repetir el partido' })).toBeFocused()
+    await expect(page.getByRole('heading', { name: 'Mateo sigue el proceso en libertad' })).toBeVisible()
+    if (await page.getByRole('button', { name: 'Abrir menú' }).isVisible()) {
+      await page.getByRole('button', { name: 'Abrir menú' }).click()
+    }
+    await page.getByRole('link', { name: 'Balanza 3D' }).click()
+    const scale = page.getByRole('img', { name: /Balanza de la justicia/ })
+    await expect(scale).toBeVisible()
+    await page.getByRole('button', { name: 'Sin el dato erróneo' }).focus()
+    await page.keyboard.press('Enter')
+    await expect(scale).toHaveAccessibleName(/Puntaje activo 0,58/)
+    await expect(page.locator('canvas')).toHaveCount(0)
+    await expect(page.getByText(/Arrastrá para girar/)).toHaveCount(0)
+    expect(external).toEqual([])
+    expect(errors).toEqual([])
+  })
+}
+
+test.describe('WebGL', () => {
+  test('carga la pelota a pedido y recupera ambas vistas 2D si se pierde el contexto', async ({ page }) => {
+    const loaded = []
+    page.on('request', (request) => loaded.push(request.url()))
+    await page.emulateMedia({ reducedMotion: 'reduce' })
+    await page.goto('/')
+    await expect(page.getByRole('button', { name: 'Ver pelota en 3D' })).toBeVisible()
+    await expect(page.locator('canvas')).toHaveCount(0)
+    expect(loaded.some((url) => /\/BallScene-|\/SceneLifecycle-/.test(url))).toBe(false)
+    await page.getByRole('button', { name: 'Ver pelota en 3D' }).click()
+    await expect(page.getByRole('button', { name: 'Volver a la imagen' })).toBeVisible()
+    await page.locator('#inicio canvas').dispatchEvent('webglcontextlost')
+    await expect(page.getByRole('button', { name: 'Pelota 3D no disponible' })).toBeVisible()
+    await expect(page.locator('#inicio img')).toHaveCSS('opacity', '1')
+
+    await page.getByRole('link', { name: 'Balanza 3D' }).click()
+    await expect(page.getByText(/Arrastrá para girar/)).toBeVisible()
+    await page.locator('#balanza canvas').dispatchEvent('webglcontextlost')
+    await expect(page.getByText(/Arrastrá para girar/)).toHaveCount(0)
+    await expect(page.locator('#balanza canvas')).toHaveCount(0)
+    await page.getByRole('button', { name: 'Sin el dato erróneo' }).click()
+    await expect(page.getByRole('img', { name: /Balanza de la justicia/ })).toHaveAccessibleName(/Puntaje activo 0,58/)
+  })
+})

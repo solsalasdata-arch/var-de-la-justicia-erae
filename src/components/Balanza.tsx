@@ -1,31 +1,26 @@
-import { lazy, Suspense, useMemo, useState } from 'react'
+import { lazy, Suspense, useCallback, useState } from 'react'
 import { AlertOctagon, HelpCircle, Move3d, RotateCcw, Scale } from 'lucide-react'
 import SectionHeader from './SectionHeader'
-import { defenseFacts, scoreFactors } from '../data/caso'
+import { defenseFacts, displayedScore, formatScore, fullScore, scoreFactors, summarizeScore, type Factor } from '../data/caso'
 import SceneBoundary from './three/SceneBoundary'
 import { hasWebGL, useInView, useReducedMotion } from '../hooks/useMediaFlags'
 
 const ScaleScene = lazy(() => import('./three/ScaleScene'))
 
-const fmt = (n: number) => n.toFixed(2).replace('.', ',')
-const total = scoreFactors.reduce((a, f) => a + f.weight, 0)
-
-type Preset = { id: string; label: string; active: boolean[] }
+type Preset = { id: string; label: string; active: ReadonlySet<string> }
 const presets: Preset[] = [
-  { id: 'todo', label: 'Puntaje completo', active: scoreFactors.map(() => true) },
-  { id: 'sin-error', label: 'Sin el dato erróneo', active: scoreFactors.map((f) => f.kind !== 'erroneo') },
-  { id: 'sustraccion', label: 'Prueba de sustracción', active: scoreFactors.map(() => false) },
+  { id: 'todo', label: 'Puntaje completo', active: new Set(scoreFactors.map((f) => f.id)) },
+  { id: 'sin-error', label: 'Sin el dato erróneo', active: new Set(scoreFactors.filter((f) => f.kind !== 'erroneo').map((f) => f.id)) },
+  { id: 'sustraccion', label: 'Prueba de sustracción', active: new Set() },
 ]
 
-function message(active: boolean[]) {
-  const score = scoreFactors.reduce((a, f, i) => a + (active[i] ? f.weight : 0), 0)
-  const wrongOn = scoreFactors.some((f, i) => f.kind === 'erroneo' && active[i])
-  if (score === 0)
+function message(active: Factor[]) {
+  if (active.length === 0)
     return 'Sin el puntaje, a la fiscalía le queda solo la gravedad abstracta del hecho: ninguna prueba fáctica autónoma de peligro de fuga o entorpecimiento.'
-  if (!wrongOn)
+  if (!active.some((f) => f.kind === 'erroneo'))
     return 'Quitado el registro que no es de Mateo, lo que sigue pesando son variables proxy: territorio, educación, entorno y trabajo informal. Condiciones sociales, no hechos.'
-  if (active.every(Boolean))
-    return 'Así llegó el 0,89 al expediente: un número sin versión, sin margen de error y sin validación local, que “refuerza” el pedido de prisión preventiva.'
+  if (active.length === scoreFactors.length)
+    return `Así llegó el ${displayedScore} al expediente: un número sin versión, sin margen de error y sin validación local, que “refuerza” el pedido de prisión preventiva.`
   return 'Cada variable que sacás muestra cuánto del puntaje depende de ella. Ninguna describe una conducta concreta de Mateo.'
 }
 
@@ -49,19 +44,23 @@ function FlatScale({ tilt }: { tilt: number }) {
 }
 
 export default function Balanza() {
-  const [active, setActive] = useState<boolean[]>(() => scoreFactors.map(() => true))
+  const [active, setActive] = useState(presets[0].active)
   const reduced = useReducedMotion()
-  const webgl = useMemo(() => typeof window !== 'undefined' && hasWebGL(), [])
   const { ref, inView, seen } = useInView<HTMLDivElement>()
+  const [scene, setScene] = useState<'loading' | 'ready' | 'failed'>('loading')
+  const onReady = useCallback(() => setScene((current) => current === 'loading' ? 'ready' : current), [])
+  const onFailure = useCallback(() => setScene('failed'), [])
 
-  const score = scoreFactors.reduce((a, f, i) => a + (active[i] ? f.weight : 0), 0)
-  const wrongShare = Math.round(
-    (scoreFactors.reduce((a, f, i) => a + (active[i] && f.kind === 'erroneo' ? f.weight : 0), 0) / (score || 1)) * 100,
-  )
+  const activeFactors = scoreFactors.filter((f) => active.has(f.id))
+  const { total: score, wrongShare } = summarizeScore(activeFactors)
   // Inclinación ilustrativa: el platillo del puntaje baja cuanto más pesa el número.
-  const tilt = score * 0.26 - 0.08
-  const toggle = (i: number) => setActive((a) => a.map((v, j) => (j === i ? !v : v)))
-  const presetOn = presets.find((p) => p.active.every((v, i) => v === active[i]))?.id
+  const tilt = score * 0.0026 - 0.08
+  const toggle = (id: string) => setActive((previous) => {
+    const next = new Set(previous)
+    if (!next.delete(id)) next.add(id)
+    return next
+  })
+  const presetOn = presets.find((p) => p.active.size === active.size && [...p.active].every((id) => active.has(id)))?.id
 
   return (
     <section id="balanza" className="relative border-t border-slate-800 py-24">
@@ -71,7 +70,7 @@ export default function Balanza() {
           tone="alert"
           title={
             <>
-              La balanza del <span className="text-alert">0,89</span>
+              La balanza del <span className="text-alert">{displayedScore}</span>
             </>
           }
           intro="Poné y sacá cada variable del puntaje de Mateo y mirá cómo se inclina la balanza. Los pesos son los del desglose del caso hipotético de la monografía."
@@ -85,7 +84,7 @@ export default function Balanza() {
           >
             <div className="pointer-events-none absolute inset-x-4 top-4 z-10 flex items-start justify-between gap-2 font-mono text-[11px] font-semibold uppercase tracking-wider">
               <span className="rounded-full bg-ink px-3 py-1.5 text-white">
-                Fiscalía · <span className="text-kick-soft">{fmt(score)}</span>
+                Fiscalía · <span className="text-kick-soft">{formatScore(score)}</span>
               </span>
               <span className="rounded-full bg-pitch px-3 py-1.5 text-ink">Defensa · {defenseFacts.length} hechos</span>
             </div>
@@ -95,9 +94,9 @@ export default function Balanza() {
               <span className="absolute bottom-0 right-0 h-7 w-7 border-b-2 border-r-2 border-ink/50" />
             </div>
 
-            <div className="absolute inset-0 touch-pan-y" role="img" aria-label={`Balanza de la justicia. Puntaje activo ${fmt(score)} frente a ${defenseFacts.length} hechos verificables de la defensa.`}>
-              {webgl && seen ? (
-                <SceneBoundary fallback={<FlatScale tilt={tilt} />}>
+            <div className="absolute inset-0 touch-pan-y" role="img" aria-label={`Balanza de la justicia. Puntaje activo ${formatScore(score)} frente a ${defenseFacts.length} hechos verificables de la defensa.`}>
+              {seen && scene !== 'failed' && hasWebGL() ? (
+                <SceneBoundary fallback={<FlatScale tilt={tilt} />} onFailure={onFailure}>
                   <Suspense fallback={<FlatScale tilt={tilt} />}>
                     <ScaleScene
                       factors={scoreFactors}
@@ -107,6 +106,8 @@ export default function Balanza() {
                       running={inView}
                       reduced={reduced}
                       onToggle={toggle}
+                      onReady={onReady}
+                      onFailure={onFailure}
                     />
                   </Suspense>
                 </SceneBoundary>
@@ -114,7 +115,7 @@ export default function Balanza() {
                 <FlatScale tilt={tilt} />
               )}
             </div>
-            {webgl && (
+            {scene === 'ready' && (
               <p className="pointer-events-none absolute bottom-4 left-1/2 z-10 flex -translate-x-1/2 items-center gap-1.5 whitespace-nowrap rounded-full bg-white/80 px-3 py-1 text-[11px] font-medium text-slate-300 backdrop-blur">
                 <Move3d className="h-3.5 w-3.5" aria-hidden /> Arrastrá para girar · tocá un bloque para quitarlo
               </p>
@@ -127,36 +128,36 @@ export default function Balanza() {
               <div>
                 <p className="text-sm font-semibold text-slate-300">Puntaje simulado que llega al juez</p>
                 <p className="font-mono text-6xl font-bold leading-none tabular-nums text-ink" aria-live="polite">
-                  {fmt(score)}
+                  {formatScore(score)}
                 </p>
               </div>
               <div className="text-right">
-                <p className="font-mono text-2xl font-bold tabular-nums text-alert">{score ? wrongShare : 0}%</p>
+                <p className="font-mono text-2xl font-bold tabular-nums text-alert">{wrongShare}%</p>
                 <p className="max-w-[140px] text-xs leading-snug text-slate-400">sale de un dato que no es de Mateo</p>
               </div>
             </div>
 
             <div className="mt-4 flex h-3 overflow-hidden rounded-full bg-white/70" aria-hidden>
-              {scoreFactors.map((f, i) => (
+              {scoreFactors.map((f) => (
                 <div
-                  key={f.label}
-                  style={{ width: `${active[i] ? (f.weight / total) * 100 : 0}%` }}
+                  key={f.id}
+                  style={{ width: `${active.has(f.id) ? (f.weight / fullScore.total) * 100 : 0}%` }}
                   className={`h-full border-r border-white transition-[width] duration-500 ${f.kind === 'erroneo' ? 'bg-alert' : 'bg-[#8F8577]'}`}
                 />
               ))}
             </div>
 
             <ul className="mt-5 space-y-2">
-              {scoreFactors.map((f, i) => {
+              {scoreFactors.map((f) => {
                 const wrong = f.kind === 'erroneo'
                 return (
-                  <li key={f.label}>
+                  <li key={f.id}>
                     <button
                       type="button"
-                      aria-pressed={active[i]}
-                      onClick={() => toggle(i)}
+                      aria-pressed={active.has(f.id)}
+                      onClick={() => toggle(f.id)}
                       className={`flex w-full items-center gap-3 rounded-xl border px-3 py-2.5 text-left transition-colors ${
-                        active[i] ? 'border-white bg-white/85 shadow-sm' : 'border-slate-700 bg-transparent opacity-60'
+                        active.has(f.id) ? 'border-white bg-white/85 shadow-sm' : 'border-slate-700 bg-transparent'
                       } hover:border-ink/40`}
                     >
                       {wrong ? (
@@ -165,10 +166,10 @@ export default function Balanza() {
                         <HelpCircle className="h-4 w-4 shrink-0 text-slate-400" aria-hidden />
                       )}
                       <span className="flex-1">
-                        <span className={`block text-sm font-semibold text-ink ${active[i] ? '' : 'line-through'}`}>{f.label}</span>
-                        <span className="block text-xs text-slate-400">{wrong ? 'Dato erróneo' : 'Variable proxy'}</span>
+                        <span className={`block text-sm font-semibold text-ink ${active.has(f.id) ? '' : 'line-through'}`}>{f.label}</span>
+                        <span className="block text-xs text-slate-300">{wrong ? 'Dato erróneo' : 'Variable proxy'}</span>
                       </span>
-                      <span className="font-mono text-sm font-bold tabular-nums text-slate-200">+{fmt(f.weight)}</span>
+                      <span className="font-mono text-sm font-bold tabular-nums text-slate-200">+{formatScore(f.weight)}</span>
                     </button>
                   </li>
                 )
@@ -192,7 +193,7 @@ export default function Balanza() {
             </div>
 
             <p className="mt-5 border-t border-slate-700 pt-4 text-sm leading-relaxed text-slate-300" aria-live="polite">
-              {message(active)}
+              {message(activeFactors)}
             </p>
             <p className="mt-auto pt-3 text-[11px] text-slate-400">La inclinación de la balanza es ilustrativa.</p>
           </div>
