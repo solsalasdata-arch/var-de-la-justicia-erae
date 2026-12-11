@@ -25,7 +25,9 @@ function Ball3D() {
       <img
         src={`${base}balon-bronce.svg`}
         alt=""
-        className={`relative w-full drop-shadow-[0_30px_40px_rgba(17,18,20,0.25)] transition-opacity duration-500 ${ready ? 'opacity-0' : 'opacity-100'}`}
+        width={500}
+        height={560}
+        className={`relative h-auto w-full drop-shadow-[0_30px_40px_rgba(17,18,20,0.25)] transition-opacity duration-500 ${ready ? 'opacity-0' : 'opacity-100'}`}
       />
       {(scene === 'loading' || ready) && (
         <div className={`absolute inset-0 touch-pan-y transition-opacity duration-700 ${ready ? 'opacity-100' : 'opacity-0'}`}>
