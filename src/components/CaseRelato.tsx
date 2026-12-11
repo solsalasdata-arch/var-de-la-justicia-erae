@@ -1,4 +1,4 @@
-import { useEffect, useLayoutEffect, useRef, useState, type ReactNode } from 'react'
+import type { ReactNode } from 'react'
 import {
   AlertOctagon,
   CheckCircle2,
@@ -19,17 +19,15 @@ import {
   type LucideIcon,
 } from 'lucide-react'
 import SectionHeader from './SectionHeader'
-import { defenseFacts, mateoProfile, prosecutionGrounds, scoreFactors, technicalGaps } from '../data/caso'
-
-const fmt = (n: number) => n.toFixed(2).replace('.', ',')
-const STEP_MS = 4200
+import { defenseFacts, displayedScore, formatScore, fullScore, mateoProfile, prosecutionGrounds, scoreFactors, technicalGaps } from '../data/caso'
+import { useCasePlayback } from '../hooks/useCasePlayback'
 
 type Tone = 'pitch' | 'var' | 'alert' | 'slate'
 type MatchPlay = { id: string; minute: string; tone: Tone; label: string; title: string; icon: LucideIcon }
 
 const plays: MatchPlay[] = [
   { id: 'inicio', minute: "0'", tone: 'slate', label: 'Arranca', title: 'Mateo entra a la cancha', icon: Flag },
-  { id: 'score', minute: "14'", tone: 'alert', label: 'Alerta', title: 'El algoritmo marca 0,89 / 1,00 — riesgo elevado', icon: Siren },
+  { id: 'score', minute: "14'", tone: 'alert', label: 'Alerta', title: `El algoritmo marca ${displayedScore} / 1,00 — riesgo elevado`, icon: Siren },
   { id: 'fiscal', minute: "27'", tone: 'alert', label: 'Pedido', title: 'La fiscalía pide prisión preventiva', icon: Megaphone },
   { id: 'defensa', minute: "38'", tone: 'var', label: 'VAR', title: 'La defensa pide revisar la jugada', icon: FileSearch },
   { id: 'auditoria', minute: "45'", tone: 'var', label: 'Revisión técnica', title: 'Se abre la caja negra', icon: FileSearch },
@@ -48,48 +46,8 @@ const chip: Record<Tone, string> = {
 const indexOf = (id: string) => plays.findIndex((p) => p.id === id)
 
 export default function CaseRelato() {
-  const [shown, setShown] = useState(1)
-  const [mode, setMode] = useState<'ready' | 'playing' | 'paused'>('ready')
-  const [subtracted, setSubtracted] = useState(false)
-  const [fullRes, setFullRes] = useState(false)
-  const primaryControl = useRef<HTMLButtonElement>(null)
-  const focusReplay = useRef(false)
-  const finished = shown >= plays.length
-  const playing = mode === 'playing' && !finished
+  const { shown, mode, subtracted, fullRes, primaryControl, finished, playing, dispatch } = useCasePlayback(plays.length)
   const reached = (id: string) => shown > indexOf(id)
-
-  useEffect(() => {
-    if (!playing) return
-    const t = window.setTimeout(() => setShown((s) => Math.min(s + 1, plays.length)), STEP_MS)
-    return () => clearTimeout(t)
-  }, [playing, shown])
-
-  useLayoutEffect(() => {
-    if (!finished || !focusReplay.current) return
-    focusReplay.current = false
-    primaryControl.current?.focus({ preventScroll: true })
-  }, [finished])
-
-  const next = () => {
-    if (shown === plays.length - 1) focusReplay.current = true
-    setMode('paused')
-    setShown((s) => Math.min(s + 1, plays.length))
-  }
-  const all = () => {
-    focusReplay.current = true
-    setMode('paused')
-    setShown(plays.length)
-  }
-  const reset = () => {
-    setShown(1)
-    setSubtracted(false)
-    setFullRes(false)
-    setMode('ready')
-  }
-  const toggleSubtraction = () => {
-    setMode('paused')
-    setSubtracted((v) => !v)
-  }
   const status = finished ? 'Final' : playing ? 'En vivo' : mode === 'paused' ? 'En pausa' : 'Listo para empezar'
 
   const requested = reached('fiscal')
@@ -99,7 +57,6 @@ export default function CaseRelato() {
       ? 'Queda la gravedad abstracta del hecho, sin pruebas fácticas autónomas de fuga o entorpecimiento.'
       : 'La fiscalía invoca un puntaje simulado; no acredita por sí solo un peligro procesal.'
   const current = plays[shown - 1]
-  const total = scoreFactors.reduce((a, f) => a + f.weight, 0)
 
   const bodies: Record<string, ReactNode> = {
     inicio: (
@@ -141,28 +98,28 @@ export default function CaseRelato() {
     defensa: (
       <p>
         La defensa solicita conocer qué datos, variables y versión del modelo produjeron el{' '}
-        <span className="font-mono text-alert-soft">0,89</span>. Como en la cancha, la jugada se frena para revisarla
+        <span className="font-mono text-alert-soft">{displayedScore}</span>. Como en la cancha, la jugada se frena para revisarla
         desde todos los ángulos.
       </p>
     ),
     auditoria: (
       <div className="space-y-4">
         <div className="flex items-end gap-4">
-          <p className="font-mono text-6xl font-bold leading-none tabular-nums text-alert-soft">35%</p>
+          <p className="font-mono text-6xl font-bold leading-none tabular-nums text-alert-soft">{fullScore.wrongShare}%</p>
           <p className="pb-1 text-base leading-snug text-slate-100">del puntaje sale de un registro policial que no es de Mateo.</p>
         </div>
         <div className="flex h-4 overflow-hidden rounded-full bg-night" aria-hidden>
           {scoreFactors.map((f) => (
             <div
-              key={f.label}
-              style={{ width: `${(f.weight / total) * 100}%` }}
+              key={f.id}
+              style={{ width: `${(f.weight / fullScore.total) * 100}%` }}
               className={`h-full border-r-2 border-night ${f.kind === 'erroneo' ? 'bg-alert' : 'bg-var'}`}
             />
           ))}
         </div>
         <ul className="divide-y divide-slate-800">
           {scoreFactors.map((f) => (
-            <li key={f.label} className="flex items-start gap-3 py-2.5">
+            <li key={f.id} className="flex items-start gap-3 py-2.5">
               {f.kind === 'erroneo' ? (
                 <AlertOctagon className="mt-0.5 h-4 w-4 shrink-0 text-alert-soft" aria-hidden />
               ) : (
@@ -177,7 +134,7 @@ export default function CaseRelato() {
                 </p>
                 <p className="text-sm text-slate-300">{f.detail}</p>
               </div>
-              <span className="font-mono text-sm font-bold tabular-nums text-slate-200">+{fmt(f.weight)}</span>
+              <span className="font-mono text-sm font-bold tabular-nums text-slate-200">+{formatScore(f.weight)}</span>
             </li>
           ))}
         </ul>
@@ -214,7 +171,7 @@ export default function CaseRelato() {
             role="switch"
             aria-checked={subtracted}
             aria-labelledby="switch-label"
-            onClick={toggleSubtraction}
+            onClick={() => dispatch('subtract')}
             className={`relative h-8 w-14 shrink-0 rounded-full border transition-colors ${subtracted ? 'border-pitch bg-pitch' : 'border-slate-500 bg-slate-800'}`}
           >
             <span className={`absolute top-1 h-6 w-6 rounded-full bg-white transition-[left] duration-200 ${subtracted ? 'left-7' : 'left-1'}`} />
@@ -279,7 +236,7 @@ export default function CaseRelato() {
           type="button"
           aria-expanded={fullRes}
           aria-controls="resolucion-completa"
-          onClick={() => setFullRes((v) => !v)}
+          onClick={() => dispatch('resolution')}
           className="inline-flex items-center gap-1.5 text-sm font-semibold text-pitch-deep hover:text-pitch-deep"
         >
           {fullRes ? 'Ocultar fundamentos' : 'Leer los fundamentos de la resolución'}
@@ -289,7 +246,7 @@ export default function CaseRelato() {
           <p>
             <span className="font-tv text-base font-bold uppercase tracking-wide text-slate-300">Y vistos: </span>
             el pedido de prisión preventiva formulado por la fiscalía respecto de Mateo, de 23 años, sustentado en un
-            informe automatizado que lo clasifica con un puntaje de 0,89 / 1,00.
+            informe automatizado que lo clasifica con un puntaje de {displayedScore} / 1,00.
           </p>
           <div>
             <p className="font-tv mb-2 text-base font-bold uppercase tracking-wide text-slate-300">Y considerando:</p>
@@ -337,14 +294,14 @@ export default function CaseRelato() {
           chapter="En vivo"
           tone="alert"
           title="Una estadística puede convertirse en una celda"
-          intro="Caso hipotético, dinámicas reales. El 0,89 es un puntaje inventado para el relato: no mide el peligro procesal ni la suficiencia de un pedido de prisión preventiva."
+          intro={`Caso hipotético, dinámicas reales. El ${displayedScore} es un puntaje inventado para el relato: no mide el peligro procesal ni la suficiencia de un pedido de prisión preventiva.`}
         />
 
         <div role="group" aria-label="Controles del relato" className="sticky top-[72px] z-30 mb-6 flex flex-wrap gap-1 rounded-xl border border-slate-700 bg-paper p-2">
           <button
             ref={primaryControl}
             type="button"
-            onClick={() => finished ? reset() : setMode(playing ? 'paused' : 'playing')}
+            onClick={() => dispatch('primary')}
             className="inline-flex min-h-[44px] items-center gap-2 rounded-lg bg-ink px-3 text-sm font-semibold text-white hover:bg-slate-200"
           >
             {finished ? <RotateCcw className="h-4 w-4" aria-hidden /> : playing ? <Pause className="h-4 w-4" aria-hidden /> : <Play className="h-4 w-4" aria-hidden />}
@@ -352,10 +309,10 @@ export default function CaseRelato() {
           </button>
           {!finished && (
             <>
-              <button type="button" onClick={next} className="inline-flex min-h-[44px] items-center gap-2 rounded-lg px-3 text-sm font-semibold text-ink hover:bg-slate-800">
+              <button type="button" onClick={() => dispatch('next')} className="inline-flex min-h-[44px] items-center gap-2 rounded-lg px-3 text-sm font-semibold text-ink hover:bg-slate-800">
                 <SkipForward className="h-4 w-4" aria-hidden /> Siguiente jugada
               </button>
-              <button type="button" onClick={all} className="inline-flex min-h-[44px] items-center gap-2 rounded-lg px-3 text-sm font-semibold text-ink hover:bg-slate-800">
+              <button type="button" onClick={() => dispatch('all')} className="inline-flex min-h-[44px] items-center gap-2 rounded-lg px-3 text-sm font-semibold text-ink hover:bg-slate-800">
                 <FastForward className="h-4 w-4" aria-hidden /> Ver todo
               </button>
             </>
@@ -395,7 +352,7 @@ export default function CaseRelato() {
                   subtracted ? 'text-slate-400 line-through decoration-alert decoration-2' : reached('score') ? 'text-alert-soft' : 'text-slate-400'
                 }`}
               >
-                {reached('score') ? '0,89 / 1,00' : '— / —'}
+                {reached('score') ? `${displayedScore} / 1,00` : '— / —'}
               </span>
             </div>
 

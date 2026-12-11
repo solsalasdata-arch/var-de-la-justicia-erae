@@ -1,9 +1,9 @@
-import { lazy, Suspense, useMemo, useState } from 'react'
+import { lazy, Suspense, useCallback, useState } from 'react'
 import { ArrowRight, ArrowUpRight, Move3d, Radio, Trophy } from 'lucide-react'
 import SceneBoundary from './three/SceneBoundary'
 import { hasWebGL, useInView, useReducedMotion } from '../hooks/useMediaFlags'
 import { pillars } from '../data/erae'
-import { scoreFactors } from '../data/caso'
+import { displayedScore, fullScore, scoreFactors } from '../data/caso'
 
 const base = import.meta.env.BASE_URL
 const BallScene = lazy(() => import('./three/BallScene'))
@@ -11,9 +11,15 @@ const BallScene = lazy(() => import('./three/BallScene'))
 /** Pelota 3D de bronce; mientras carga (o sin WebGL) se ve la ilustración estática. */
 function Ball3D() {
   const reduced = useReducedMotion()
-  const webgl = useMemo(() => typeof window !== 'undefined' && hasWebGL(), [])
   const { ref, inView } = useInView<HTMLDivElement>('0px')
-  const [ready, setReady] = useState(false)
+  const [scene, setScene] = useState<'static' | 'loading' | 'ready' | 'failed'>('static')
+  const onReady = useCallback(() => setScene((current) => current === 'loading' ? 'ready' : current), [])
+  const onFailure = useCallback(() => setScene('failed'), [])
+  const ready = scene === 'ready'
+  const loadScene = () => {
+    if (scene === 'static') setScene(hasWebGL() ? 'loading' : 'failed')
+    else if (ready) setScene('static')
+  }
   return (
     <div ref={ref} className="relative">
       <img
@@ -21,37 +27,35 @@ function Ball3D() {
         alt=""
         className={`relative w-full drop-shadow-[0_30px_40px_rgba(17,18,20,0.25)] transition-opacity duration-500 ${ready ? 'opacity-0' : 'opacity-100'}`}
       />
-      {webgl && (
+      {(scene === 'loading' || ready) && (
         <div className={`absolute inset-0 touch-pan-y transition-opacity duration-700 ${ready ? 'opacity-100' : 'opacity-0'}`}>
-          <SceneBoundary fallback={null}>
+          <SceneBoundary fallback={null} onFailure={onFailure}>
             <Suspense fallback={null}>
-              <BallScene active={inView} reduced={reduced} onReady={() => setReady(true)} />
+              <BallScene active={inView} reduced={reduced} onReady={onReady} onFailure={onFailure} />
             </Suspense>
           </SceneBoundary>
         </div>
       )}
-      {webgl && ready && (
-        <p className="pointer-events-none absolute bottom-[10%] left-1/2 flex -translate-x-1/2 items-center gap-1.5 whitespace-nowrap rounded-full bg-white/80 px-3 py-1 text-[11px] font-medium text-slate-300 backdrop-blur">
-          <Move3d className="h-3.5 w-3.5" aria-hidden /> Arrastrá para revisar la jugada
+      {ready && (
+        <p className="pointer-events-none absolute bottom-[16%] left-1/2 -translate-x-1/2 whitespace-nowrap rounded-full bg-white px-3 py-1 text-[11px] text-ink">
+          Arrastrá para revisar la jugada
         </p>
       )}
+      <button
+        type="button"
+        onClick={loadScene}
+        aria-disabled={scene === 'loading' || scene === 'failed'}
+        className="absolute bottom-[5%] left-1/2 z-10 flex min-h-11 -translate-x-1/2 items-center gap-1.5 whitespace-nowrap rounded-full bg-white px-3 py-1 text-xs font-semibold text-ink"
+      >
+        <Move3d className="h-3.5 w-3.5" aria-hidden />
+        {ready ? 'Volver a la imagen' : scene === 'loading' ? 'Cargando pelota 3D…' : scene === 'failed' ? 'Pelota 3D no disponible' : 'Ver pelota en 3D'}
+      </button>
+      <span role="status" className="sr-only">{ready ? 'Pelota 3D lista.' : scene === 'failed' ? 'Se muestra la imagen estática.' : ''}</span>
     </div>
   )
 }
 
-const shortLabel: Record<string, string> = {
-  'Registro policial previo': 'Registro',
-  'Código postal / territorio': 'Territorio',
-  'Nivel educativo': 'Educación',
-  'Entorno y contactos': 'Entorno',
-  'Situación laboral informal': 'Trabajo',
-}
-
-const total = scoreFactors.reduce((sum, f) => sum + f.weight, 0)
 const maxWeight = Math.max(...scoreFactors.map((f) => f.weight))
-const wrongShare = Math.round(
-  (scoreFactors.filter((f) => f.kind === 'erroneo').reduce((sum, f) => sum + f.weight, 0) / total) * 100,
-)
 
 function ScoreChart() {
   return (
@@ -59,7 +63,7 @@ function ScoreChart() {
       <div className="flex items-center justify-between gap-3">
         <p className="text-sm font-semibold text-ink">Desglose del puntaje de Mateo</p>
         <span className="rounded-full border border-slate-700 bg-white/70 px-2.5 py-1 font-mono text-xs font-semibold text-ink">
-          0,89
+          {displayedScore}
         </span>
       </div>
       <div className="mt-4">
@@ -68,13 +72,13 @@ function ScoreChart() {
           aria-label="Peso de cada variable en el puntaje (centésimos)"
         >
           {scoreFactors.map((f) => (
-            <li key={f.label} className="flex h-full flex-1 flex-col items-center justify-end gap-1.5">
+            <li key={f.id} className="flex h-full flex-1 flex-col items-center justify-end gap-1.5">
               <span className="sr-only">
-                {f.label}: {Math.round(f.weight * 100)} centésimos
+                {f.label}: {f.weight} centésimos
                 {f.kind === 'erroneo' ? ' (dato erróneo)' : ''}
               </span>
               <span aria-hidden className="font-mono text-[10px] font-semibold text-slate-300">
-                {Math.round(f.weight * 100)}
+                {f.weight}
               </span>
               <div
                 aria-hidden
@@ -86,7 +90,7 @@ function ScoreChart() {
                 style={{ height: `${(f.weight / maxWeight) * 74}%` }}
               />
               <span aria-hidden className="text-[10px] text-slate-400">
-                {shortLabel[f.label] ?? f.label}
+                {f.shortLabel}
               </span>
             </li>
           ))}
@@ -115,7 +119,7 @@ export default function Hero() {
           <div className="tv-rise mt-7 flex flex-col gap-3 [animation-delay:160ms] sm:flex-row">
             <a
               href="#erae"
-              className="inline-flex items-center justify-center gap-2 rounded-xl bg-kick px-6 py-3.5 text-sm font-semibold text-white shadow-[0_12px_30px_-12px_rgba(242,100,30,0.8)] transition-colors hover:bg-kick-soft"
+              className="inline-flex items-center justify-center gap-2 rounded-xl bg-kick px-6 py-3.5 text-sm font-semibold text-ink shadow-[0_12px_30px_-12px_rgba(242,100,30,0.8)] transition-colors hover:bg-kick-soft"
             >
               Explorar el Estándar ERAE <ArrowRight className="h-4 w-4" aria-hidden />
             </a>
@@ -151,7 +155,7 @@ export default function Hero() {
 
         {/* Dato destacado */}
         <div className="tv-rise mt-8 max-w-[220px] [animation-delay:300ms] lg:absolute lg:right-5 lg:top-2 lg:mt-0">
-          <p className="font-serif text-6xl font-light tracking-tight text-ink">{wrongShare}%</p>
+          <p className="font-serif text-6xl font-light tracking-tight text-ink">{fullScore.wrongShare}%</p>
           <div className="mt-3 flex items-center gap-2">
             <div className="flex -space-x-2">
               {pillars.map((p) => {
