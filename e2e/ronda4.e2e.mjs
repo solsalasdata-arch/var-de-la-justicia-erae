@@ -31,6 +31,23 @@ test.describe('glosario táctil', () => {
   })
 })
 
+test.describe('modo docente en un móvil horizontal', () => {
+  test.use({ hasTouch: true, isMobile: true, viewport: { width: 844, height: 390 } })
+
+  test('permite desplazarse hasta el último enlace del menú', async ({ page }) => {
+    await page.goto('/')
+    await page.getByRole('button', { name: 'Modo docente' }).tap()
+    await page.getByRole('button', { name: 'Abrir menú' }).tap()
+    const credits = page.getByRole('link', { name: 'Autoría' })
+    await page.getByRole('navigation').getByRole('list').evaluate((menu) => {
+      menu.scrollTop = menu.scrollHeight
+    })
+    await expect(credits).toBeInViewport({ ratio: 1 })
+    await credits.tap()
+    await expect(page).toHaveURL(/#autoras$/)
+  })
+})
+
 test('persiste modo docente y cambia entre versiones con la sección actual', async ({ page }) => {
   await page.goto('/#caso')
   const teaching = page.getByRole('button', { name: 'Modo docente' })

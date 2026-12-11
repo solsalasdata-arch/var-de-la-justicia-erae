@@ -104,7 +104,7 @@ export default function Navbar({ toggleTeacher }: { toggleTeacher: () => void })
       </div>
 
       {open && (
-        <ul className="space-y-1 border-t border-slate-800 px-5 pb-5 pt-3 xl:hidden">
+        <ul className="max-h-[calc(100dvh-73px)] space-y-1 overflow-y-auto overscroll-contain border-t border-slate-800 px-5 pb-5 pt-3 xl:hidden">
           {links.map(({ id, label }) => (
             <li key={id}>
               <a
