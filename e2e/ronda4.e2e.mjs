@@ -114,3 +114,25 @@ test('conserva Glosario al cambiar de idioma en una pantalla alta', async ({ pag
   await expect(page).toHaveURL(/\/en\/#glosario$/)
   await expect(page.getByRole('heading', { name: 'Glossary' })).toBeInViewport()
 })
+
+for (const width of [390, 1280]) {
+  test(`mantiene la balanza a la vista al cambiar el modo docente a ${width}px`, async ({ page }) => {
+    await page.setViewportSize({ width, height: 844 })
+    await page.emulateMedia({ reducedMotion: 'reduce' })
+    await page.goto('/')
+    const menu = page.getByRole('button', { name: 'Abrir menú' })
+    if (await menu.isVisible()) await menu.click()
+    await page.getByRole('link', { name: 'Balanza 3D' }).click()
+    await expect(page).toHaveURL(/#balanza$/)
+    const heading = page.getByRole('heading', { name: /La balanza del/ })
+    await expect(heading).toBeInViewport()
+
+    const teaching = page.getByRole('button', { name: 'Modo docente' })
+    for (const pressed of ['true', 'false']) {
+      await teaching.click()
+      await expect(teaching).toHaveAttribute('aria-pressed', pressed)
+      await expect(heading).toBeInViewport()
+      await expect(page).toHaveURL(/#balanza$/)
+    }
+  })
+}
