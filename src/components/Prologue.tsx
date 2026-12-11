@@ -256,9 +256,9 @@ export default function Prologue() {
 
         <figure className="relative mx-auto mt-16 max-w-4xl overflow-hidden rounded-2xl border border-var/30 bg-gradient-to-br from-var/10 via-slate-850/60 to-pitch/10 p-8 sm:p-12">
           <Quote className="absolute -left-2 -top-2 h-24 w-24 text-var/10" aria-hidden />
-          <blockquote lang="es-AR" className="relative font-serif text-2xl italic leading-snug text-ink sm:text-3xl">
-            “Una cifra puede expresar una probabilidad, pero nunca debe confundirse con una sentencia. La inteligencia
-            artificial puede ser asistente de línea. <span className="not-italic text-var-soft">Nunca árbitro.</span>”
+          <blockquote className="relative font-serif text-2xl italic leading-snug text-ink sm:text-3xl">
+            {t('“Una cifra puede expresar una probabilidad, pero nunca debe confundirse con una sentencia. La inteligencia artificial puede ser asistente de línea.')}{' '}
+            <span className="not-italic text-var-soft">{t('Nunca árbitro.')}</span>”
           </blockquote>
           <figcaption className="mt-6 font-mono text-xs uppercase tracking-[0.2em] text-slate-400">
             — El VAR de la Justicia · Galilea Selena Churquina

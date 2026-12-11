@@ -232,12 +232,10 @@ export default function Erae() {
           <figcaption className="font-tv flex items-center gap-2 bg-pitch px-5 py-2 text-lg font-extrabold uppercase tracking-wide text-ink">
             <BookOpen className="h-5 w-5" aria-hidden /> {t("Propuesta normativa de la monografía")}
           </figcaption>
-          <blockquote lang="es-AR" className="bg-white px-5 py-6 font-serif text-lg leading-relaxed text-ink sm:px-8 sm:text-xl">
+          <blockquote className="bg-white px-5 py-6 font-serif text-lg leading-relaxed text-ink sm:px-8 sm:text-xl">
             <p className="max-w-[60ch]">
-              <strong>Principio de revisión algorítmica procesal.</strong> La utilización de herramientas de inteligencia
-              artificial en el proceso penal requiere transparencia técnica y plena facultad de contradicción sobre los
-              datos y la metodología empleada. La decisión judicial no podrá delegarse en predicciones automatizadas ni
-              privar de derechos si no median condiciones de auditabilidad efectiva y fundamentación humana independiente.
+              <strong>{t('Principio de revisión algorítmica procesal.')}</strong>{' '}
+              {t('La utilización de herramientas de inteligencia artificial en el proceso penal requiere transparencia técnica y plena facultad de contradicción sobre los datos y la metodología empleada. La decisión judicial no podrá delegarse en predicciones automatizadas ni privar de derechos si no median condiciones de auditabilidad efectiva y fundamentación humana independiente.')}
             </p>
           </blockquote>
         </figure>

@@ -71,3 +71,15 @@ test('cambia de idioma en la sección visible aunque el fragmento no haya cambia
   await expect(page).toHaveURL(/\/en\/#erae$/)
   await expect(page.getByRole('heading', { name: /Effective Algorithmic Reviewability Standard/ })).toBeInViewport()
 })
+
+test('traduce los textos de la monografía sin renombrar las fuentes jurídicas', async ({ page }) => {
+  await page.goto('/en/')
+  const proposal = page.locator('#erae blockquote')
+  await expect(proposal.getByText('Principle of algorithmic review in criminal proceedings.')).toBeVisible()
+  await expect(proposal).toContainText('Using artificial intelligence tools in criminal proceedings requires technical transparency')
+  await expect(proposal).toContainText('effective auditability and independent human reasoning.')
+  await expect(page.locator('#prologo blockquote')).toHaveText('“A number can express a probability, but it should never be mistaken for a judgment. Artificial intelligence can be an assistant referee. Never the referee.”')
+  await expect(page.locator('#autoras').getByText(/Your technical insight into artificial intelligence.*Monograph acknowledgements/)).toBeVisible()
+  await page.getByRole('button', { name: /Argentine law/ }).click()
+  await expect(page.getByRole('link', { name: 'Official text: Art. 18 CN' })).toBeVisible()
+})

@@ -53,9 +53,8 @@ export default function Authors() {
                 {t("Especialista en Inteligencia Artificial, Visión por Computadora y auditoría algorítmica")}
               </li>
             </ul>
-            <p lang="es-AR" className="mt-5 border-l-2 border-var/60 pl-4 font-serif text-sm italic leading-relaxed text-slate-400">
-              “Tu agudeza técnica en inteligencia artificial y tu mirada fueron indispensables para desentrañar la
-              opacidad de los algoritmos.” — Agradecimientos de la monografía
+            <p className="mt-5 border-l-2 border-var/60 pl-4 font-serif text-sm italic leading-relaxed text-slate-400">
+              {t('“Tu agudeza técnica en inteligencia artificial y tu mirada fueron indispensables para desentrañar la opacidad de los algoritmos.” — Agradecimientos de la monografía')}
             </p>
           </article>
         </div>
