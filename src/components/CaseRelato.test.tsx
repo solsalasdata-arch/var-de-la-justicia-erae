@@ -1,4 +1,5 @@
 import { act, cleanup, fireEvent, render, screen, within } from '@testing-library/react'
+import userEvent from '@testing-library/user-event'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import CaseRelato from './CaseRelato'
 
@@ -56,5 +57,23 @@ describe('Relato de Mateo', () => {
     tick(20_000)
     expect(plays()).toHaveLength(1)
     expect(controls().queryByRole('button', { name: 'Iniciar relato' })).not.toBeNull()
+  })
+
+  it('mantiene el foco al avanzar con Enter y lo pasa a repetir en la última jugada', async () => {
+    vi.useRealTimers()
+    const user = userEvent.setup()
+    render(<CaseRelato />)
+    await user.tab()
+    await user.tab()
+    const next = controls().getByRole('button', { name: 'Siguiente jugada' })
+    expect(document.activeElement).toBe(next)
+
+    for (let i = 0; i < 6; i++) await user.keyboard('{Enter}')
+    expect(plays()).toHaveLength(7)
+    expect(document.activeElement).toBe(next)
+
+    await user.keyboard('{Enter}')
+    expect(plays()).toHaveLength(8)
+    expect(document.activeElement).toBe(controls().getByRole('button', { name: 'Repetir el partido' }))
   })
 })

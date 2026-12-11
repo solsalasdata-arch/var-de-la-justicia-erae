@@ -71,6 +71,7 @@ export default function CaseRelato() {
   }, [finished])
 
   const next = () => {
+    if (shown === plays.length - 1) focusReplay.current = true
     setMode('paused')
     setShown((s) => Math.min(s + 1, plays.length))
   }

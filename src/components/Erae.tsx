@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useRef, useState } from 'react'
 import { BookOpen, CheckCircle2, ChevronDown, Circle, Gavel, RotateCcw } from 'lucide-react'
 import SectionHeader from './SectionHeader'
 import Chapter from './Chapter'
@@ -14,8 +14,13 @@ export default function Erae() {
   const [checked, setChecked] = useState<Record<string, boolean>>({})
   const [openPillar, setOpenPillar] = useState<string | null>(null)
   const [caseId, setCaseId] = useState(precedents[0].id)
+  const reviewHeading = useRef<HTMLHeadingElement>(null)
 
   const toggle = (key: string) => setChecked((c) => ({ ...c, [key]: !c[key] }))
+  const resetChecklist = () => {
+    reviewHeading.current?.focus()
+    setChecked({})
+  }
   const pillarDone = (id: string, n: number) =>
     Array.from({ length: n }, (_, i) => checked[`${id}-${i}`]).filter(Boolean).length
 
@@ -115,7 +120,7 @@ export default function Erae() {
           aria-live="polite"
         >
           <div>
-            <p className="font-tv text-lg font-bold uppercase tracking-wide text-slate-300">Estado de la revisión</p>
+            <h3 ref={reviewHeading} tabIndex={-1} className="font-tv text-lg font-bold uppercase tracking-wide text-slate-300">Estado de la revisión</h3>
             <p className={`font-semibold ${complete ? 'text-pitch-deep' : 'text-ink'}`}>
               {complete
                 ? 'Revisabilidad efectiva: el resultado puede valorarse como un elemento sometido a control.'
@@ -126,7 +131,7 @@ export default function Erae() {
             {doneChecks > 0 && (
               <button
                 type="button"
-                onClick={() => setChecked({})}
+                onClick={resetChecklist}
                 className="inline-flex min-h-[40px] items-center gap-1.5 rounded-md px-3 py-2 text-xs text-slate-300 hover:bg-slate-800 hover:text-ink"
               >
                 <RotateCcw className="h-3.5 w-3.5" aria-hidden /> Reiniciar
