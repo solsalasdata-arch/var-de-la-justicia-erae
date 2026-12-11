@@ -29,20 +29,27 @@ export default function Navbar({ toggleTeacher }: { toggleTeacher: () => void })
       setScrolled(window.scrollY > 24)
       const max = document.documentElement.scrollHeight - window.innerHeight
       setProgress(max > 0 ? Math.min(1, window.scrollY / max) : 0)
-      const midpoint = window.innerHeight / 2
-      const section = sections.find((element) => {
+      const readingLine = (parseFloat(getComputedStyle(document.documentElement).scrollPaddingTop) || 0) + 1
+      const anchoredAtBottom = window.scrollY >= max - 1 && sections.find((element) => {
+        if (!element || `#${element.id}` !== window.location.hash) return false
+        const { top } = element.getBoundingClientRect()
+        return top >= readingLine && top < window.innerHeight
+      })
+      const section = anchoredAtBottom || sections.find((element) => {
         const bounds = element?.getBoundingClientRect()
-        return bounds && bounds.top <= midpoint && bounds.bottom > midpoint
+        return bounds && bounds.top <= readingLine && bounds.bottom > readingLine
       })
       if (section) setActive(section.id)
     }
     onScroll()
     window.addEventListener('scroll', onScroll, { passive: true })
     window.addEventListener('resize', onScroll)
+    window.addEventListener('hashchange', onScroll)
 
     return () => {
       window.removeEventListener('scroll', onScroll)
       window.removeEventListener('resize', onScroll)
+      window.removeEventListener('hashchange', onScroll)
     }
   }, [])
 

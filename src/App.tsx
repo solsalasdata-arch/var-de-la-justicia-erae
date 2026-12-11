@@ -15,10 +15,6 @@ export default function App() {
   const t = useTranslation()
   const [teacherMode, setTeacherMode] = useState(readTeacherMode)
   useLayoutEffect(() => {
-    const id = window.location.hash.slice(1)
-    if (id) document.getElementById(id)?.scrollIntoView({ behavior: 'instant' })
-  }, [])
-  useLayoutEffect(() => {
     document.documentElement.toggleAttribute('data-teacher', teacherMode)
     try {
       localStorage.setItem(teacherKey, teacherMode ? 'on' : 'off')
@@ -27,6 +23,10 @@ export default function App() {
     }
     return () => document.documentElement.removeAttribute('data-teacher')
   }, [teacherMode])
+  useLayoutEffect(() => {
+    const id = window.location.hash.slice(1)
+    if (id) document.getElementById(id)?.scrollIntoView({ behavior: 'instant' })
+  }, [])
 
   return (
     <TeacherContext.Provider value={teacherMode}>

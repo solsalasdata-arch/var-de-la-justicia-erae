@@ -100,3 +100,17 @@ test('traduce los textos de la monografía sin renombrar las fuentes jurídicas'
   await page.getByRole('button', { name: /Argentine law/ }).click()
   await expect(page.getByRole('link', { name: 'Official text: Art. 18 CN' })).toBeVisible()
 })
+
+test('conserva Glosario al cambiar de idioma en una pantalla alta', async ({ page }) => {
+  await page.setViewportSize({ width: 1440, height: 1500 })
+  await page.emulateMedia({ reducedMotion: 'reduce' })
+  await page.goto('/')
+  await page.getByRole('link', { name: 'Glosario', exact: true }).click()
+  await expect(page).toHaveURL(/#glosario$/)
+  await expect(page.locator('#autoras h2')).toBeInViewport()
+  const switcher = page.getByRole('link', { name: 'EN — English' })
+  await expect(switcher).toHaveAttribute('href', '/en/#glosario')
+  await switcher.click()
+  await expect(page).toHaveURL(/\/en\/#glosario$/)
+  await expect(page.getByRole('heading', { name: 'Glossary' })).toBeInViewport()
+})
