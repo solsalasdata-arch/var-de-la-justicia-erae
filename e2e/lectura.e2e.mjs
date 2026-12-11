@@ -56,6 +56,8 @@ for (const viewport of [{ width: 390, height: 844 }, { width: 1440, height: 950 
 
 test.describe('WebGL', () => {
   test('carga la pelota a pedido y recupera ambas vistas 2D si se pierde el contexto', async ({ page }) => {
+    test.setTimeout(90_000)
+    const sceneReadyTimeout = 30_000
     const loaded = []
     page.on('request', (request) => loaded.push(request.url()))
     await page.emulateMedia({ reducedMotion: 'reduce' })
@@ -64,13 +66,18 @@ test.describe('WebGL', () => {
     await expect(page.locator('canvas')).toHaveCount(0)
     expect(loaded.some((url) => /\/BallScene-|\/SceneLifecycle-/.test(url))).toBe(false)
     await page.getByRole('button', { name: 'Ver pelota en 3D' }).click()
+    const ballReady = page.getByRole('status').filter({ hasText: 'Pelota 3D lista.' })
+    const ballFallback = page.getByRole('status').filter({ hasText: 'Se muestra la imagen estática.' })
+    const ballState = ballReady.or(ballFallback)
+    await expect(ballState).toBeAttached({ timeout: sceneReadyTimeout })
+    expect(await ballState.textContent(), 'SwiftShader debe renderizar la pelota antes de simular la pérdida del contexto').toBe('Pelota 3D lista.')
     await expect(page.getByRole('button', { name: 'Volver a la imagen' })).toBeVisible()
     await page.locator('#inicio canvas').dispatchEvent('webglcontextlost')
     await expect(page.getByRole('button', { name: 'Pelota 3D no disponible' })).toBeVisible()
     await expect(page.locator('#inicio img')).toHaveCSS('opacity', '1')
 
     await page.getByRole('link', { name: 'Balanza 3D' }).click()
-    await expect(page.getByText(/Arrastrá para girar/)).toBeVisible()
+    await expect(page.getByText(/Arrastrá para girar/)).toBeVisible({ timeout: sceneReadyTimeout })
     await page.locator('#balanza canvas').dispatchEvent('webglcontextlost')
     await expect(page.getByText(/Arrastrá para girar/)).toHaveCount(0)
     await expect(page.locator('#balanza canvas')).toHaveCount(0)
