@@ -1,3 +1,6 @@
+import { useTranslation } from '../i18n'
+import TeacherPrompt from './TeacherPrompt'
+import GlossaryTerm from './GlossaryTerm'
 import { useLayoutEffect, useRef, useState } from 'react'
 import { ArrowRight, BookOpen, CheckCircle2, ChevronDown, Circle, Gavel, RotateCcw } from 'lucide-react'
 import SectionHeader from './SectionHeader'
@@ -12,6 +15,7 @@ const tone = {
 }
 
 export default function Erae() {
+  const t = useTranslation()
   const [checked, setChecked] = useState<Record<string, boolean>>({})
   const [openPillar, setOpenPillar] = useState<string | null>(null)
   const [step, setStep] = useState<number | null>(null)
@@ -43,21 +47,21 @@ export default function Erae() {
     <section id="erae" className="relative border-t border-slate-800 py-24">
       <div className="mx-auto max-w-6xl px-5">
         <SectionHeader
-          chapter="Revisión VAR"
+          chapter={t("Revisión VAR")}
           tone="pitch"
           title={
             <>
-              Estándar de Revisabilidad Algorítmica Efectiva <span className="text-pitch-deep">(ERAE)</span>
+              {t("Estándar de Revisabilidad Algorítmica Efectiva")} <span className="text-pitch-deep">(ERAE)</span>
             </>
           }
-          intro="El VAR Jurídico: tres revisiones inseparables antes de que un puntaje pese sobre la libertad de alguien."
+          intro={t("El VAR Jurídico: tres revisiones inseparables antes de que un puntaje pese sobre la libertad de alguien.")}
         />
 
         <div className="mb-5 flex flex-wrap items-center justify-between gap-4 rounded-xl border border-slate-700 bg-paper p-5">
           <div className="max-w-xl">
-            <h3 id="revision-erae" tabIndex={-1} className="font-tv text-xl font-bold uppercase tracking-wide text-ink">Mesa de revisión</h3>
+            <h3 id="revision-erae" tabIndex={-1} className="font-tv text-xl font-bold uppercase tracking-wide text-ink">{t("Mesa de revisión")}</h3>
             <p className="mt-1 text-sm text-slate-300">
-              Marcá solo lo que pudiste verificar. Podés recorrer las tres dimensiones paso a paso o a tu ritmo: las marcas se conservan al cambiar de modo.
+              {t("Marcá solo lo que pudiste verificar. Podés recorrer las tres dimensiones paso a paso o a tu ritmo: las marcas se conservan al cambiar de modo.")}
             </p>
           </div>
           <button
@@ -65,14 +69,14 @@ export default function Erae() {
             onClick={() => setStep(guided ? null : 0)}
             className="inline-flex min-h-[44px] items-center gap-2 rounded-lg bg-pitch px-4 py-2 text-sm font-bold text-ink hover:bg-pitch-soft"
           >
-            {guided ? 'Volver a la revisión libre' : 'Iniciar revisión guiada'}
+            {guided ? t("Volver a la revisión libre") : t("Iniciar revisión guiada")}
             {!guided && <ArrowRight className="h-4 w-4" aria-hidden />}
           </button>
         </div>
 
         {guided && (
-          <ol aria-label="Etapas de la revisión guiada" className="mb-4 grid grid-cols-2 gap-2 sm:grid-cols-4">
-            {[...pillars.map((p) => p.title.replace('Revisabilidad ', '')), 'Ficha'].map((label, index) => (
+          <ol aria-label={t("Etapas de la revisión guiada")} className="mb-4 grid grid-cols-2 gap-2 sm:grid-cols-4">
+            {[...pillars.map((p) => t(p.title.replace('Revisabilidad ', ''))), t("Ficha")].map((label, index) => (
               <li
                 key={label}
                 aria-current={step === index ? 'step' : undefined}
@@ -87,15 +91,15 @@ export default function Erae() {
         <div className={guided ? 'grid' : 'grid gap-5 lg:grid-cols-3'}>
           {pillars.map((p, idx) => {
             if (guided && step !== idx) return null
-            const t = tone[p.color]
+            const style = tone[p.color]
             const n = pillarDone(p.id, p.checks.length)
             const isOpen = guided || openPillar === p.id
             const Icon = p.icon
             return (
-              <article key={p.id} className={`flex flex-col overflow-hidden rounded-xl border-2 bg-slate-850/70 ${isOpen ? t.border : 'border-slate-800'}`}>
-                <header className={`font-tv flex items-center justify-between gap-3 px-5 py-3 ${t.band}`}>
+              <article key={p.id} className={`flex flex-col overflow-hidden rounded-xl border-2 bg-slate-850/70 ${isOpen ? style.border : 'border-slate-800'}`}>
+                <header className={`font-tv flex items-center justify-between gap-3 px-5 py-3 ${style.band}`}>
                   <span className="flex items-center gap-2 text-2xl font-extrabold uppercase leading-none tracking-wide">
-                    <Icon className="h-5 w-5" aria-hidden /> {p.title.replace('Revisabilidad ', '')}
+                    <Icon className="h-5 w-5" aria-hidden /> {t(p.title.replace('Revisabilidad ', ''))}
                   </span>
                   <span className="font-mono text-base font-bold tabular-nums">
                     {n}/{p.checks.length}
@@ -107,10 +111,10 @@ export default function Erae() {
                     tabIndex={guided ? -1 : undefined}
                     className={guided ? 'font-serif text-2xl font-bold text-ink' : 'sr-only'}
                   >
-                    {p.title}
+                    {t(p.title)}
                   </h3>
-                  <p className="text-sm text-slate-400">Dimensión {idx + 1} de 3</p>
-                  <p className="mt-2 leading-relaxed text-slate-200">{p.summary}</p>
+                  <p className="text-sm text-slate-400">{t("Dimensión")} {idx + 1} {t("de 3")}</p>
+                  <p className="mt-2 leading-relaxed text-slate-200">{t(p.summary)}</p>
 
                   {!guided && <button
                     type="button"
@@ -119,7 +123,7 @@ export default function Erae() {
                     aria-controls={`checks-${p.id}`}
                     className="mt-5 inline-flex items-center gap-1.5 self-start text-sm font-semibold text-ink hover:underline"
                   >
-                    {isOpen ? 'Ocultar checklist' : 'Auditar con checklist'}
+                    {isOpen ? t("Ocultar checklist") : t("Auditar con checklist")}
                     <ChevronDown className={`h-4 w-4 transition-transform duration-200 ${isOpen ? 'rotate-180' : ''}`} aria-hidden />
                   </button>}
 
@@ -135,24 +139,24 @@ export default function Erae() {
                           aria-checked={on}
                           onClick={() => toggle(key)}
                           className={`flex w-full items-start gap-2.5 rounded-lg border px-3 py-2 text-left text-sm transition-colors ${
-                            on ? `${t.soft} text-ink` : 'border-slate-800 text-slate-300 hover:border-slate-600'
+                            on ? `${style.soft} text-ink` : 'border-slate-800 text-slate-300 hover:border-slate-600'
                           }`}
                         >
                           {on ? (
-                            <CheckCircle2 className={`mt-0.5 h-4 w-4 shrink-0 ${t.text}`} aria-hidden />
+                            <CheckCircle2 className={`mt-0.5 h-4 w-4 shrink-0 ${style.text}`} aria-hidden />
                           ) : (
                             <Circle className="mt-0.5 h-4 w-4 shrink-0" aria-hidden />
                           )}
-                          {c}
+                          {t(c)}
                         </button>
                       )
                     })}
-                    <p className="pt-2 font-serif text-sm italic text-slate-200">{p.question}</p>
+                    <p className="pt-2 font-serif text-sm italic text-slate-200">{t(p.question)}</p>
                   </div>
 
                   <div className="mt-auto pt-6">
                     <div className="h-1.5 overflow-hidden rounded-full bg-slate-800">
-                      <div className={`h-full ${t.solid} transition-[width] duration-500`} style={{ width: `${(n / p.checks.length) * 100}%` }} />
+                      <div className={`h-full ${style.solid} transition-[width] duration-500`} style={{ width: `${(n / p.checks.length) * 100}%` }} />
                     </div>
                   </div>
                 </div>
@@ -167,12 +171,12 @@ export default function Erae() {
           <div className="mt-4 flex flex-wrap justify-end gap-2">
             {step > 0 && (
               <button type="button" onClick={() => setStep(step - 1)} className="min-h-[44px] rounded-lg border border-slate-700 px-4 text-sm font-semibold text-ink hover:bg-paper">
-                Paso anterior
+                {t("Paso anterior")}
               </button>
             )}
             {!result && (
               <button type="button" onClick={() => setStep(step + 1)} className="min-h-[44px] rounded-lg bg-ink px-4 text-sm font-semibold text-white hover:bg-slate-200">
-                {step === pillars.length - 1 ? 'Ver ficha de revisión' : 'Siguiente dimensión'}
+                {step === pillars.length - 1 ? t("Ver ficha de revisión") : t("Siguiente dimensión")}
               </button>
             )}
           </div>
@@ -185,11 +189,11 @@ export default function Erae() {
           aria-live="polite"
         >
           <div>
-            <h3 ref={reviewHeading} tabIndex={-1} className="font-tv text-lg font-bold uppercase tracking-wide text-slate-300">Estado de la revisión</h3>
+            <h3 ref={reviewHeading} tabIndex={-1} className="font-tv text-lg font-bold uppercase tracking-wide text-slate-300">{t("Estado de la revisión")}</h3>
             <p className={`font-semibold ${complete ? 'text-pitch-deep' : 'text-ink'}`}>
               {complete
-                ? 'Revisabilidad efectiva: el resultado puede valorarse como un elemento sometido a control.'
-                : 'Revisabilidad incompleta: el puntaje no debería fundar una restricción de derechos.'}
+                ? t("Revisabilidad efectiva: el resultado puede valorarse como un elemento sometido a control.")
+                : t("Revisabilidad incompleta: el puntaje no debería fundar una restricción de derechos.")}
             </p>
           </div>
           <div className="flex items-center gap-3">
@@ -199,7 +203,7 @@ export default function Erae() {
                 onClick={resetChecklist}
                 className="inline-flex min-h-[40px] items-center gap-1.5 rounded-md px-3 py-2 text-xs text-slate-300 hover:bg-slate-800 hover:text-ink"
               >
-                <RotateCcw className="h-3.5 w-3.5" aria-hidden /> Reiniciar
+                <RotateCcw className="h-3.5 w-3.5" aria-hidden /> {t("Reiniciar")}
               </button>
             )}
             <span className={`font-mono text-3xl font-bold tabular-nums ${complete ? 'text-pitch-deep' : 'text-var-soft'}`}>
@@ -208,13 +212,13 @@ export default function Erae() {
           </div>
         </div>
 
-        <ol aria-label="Cómo opera el VAR Jurídico" className="mt-12 grid gap-3 sm:grid-cols-5">
+        <ol aria-label={t("Cómo opera el VAR Jurídico")} className="mt-12 grid gap-3 sm:grid-cols-5">
           {[
-            ['Informe IA', 'Entra el puntaje', 'border-alert text-alert-soft'],
-            ['Técnica', '¿Qué mide y con qué error?', 'border-pitch text-pitch-deep'],
-            ['Procesal', '¿La defensa pudo refutarlo?', 'border-pitch text-pitch-deep'],
-            ['Judicial', '¿Hay razones propias?', 'border-pitch text-pitch-deep'],
-            ['Decisión humana', 'Decide el juez, no el modelo', 'border-white text-ink'],
+            [t("Informe IA"), t("Entra el puntaje"), 'border-alert text-alert-soft'],
+            [t("Técnica"), t("¿Qué mide y con qué error?"), 'border-pitch text-pitch-deep'],
+            [t("Procesal"), t("¿La defensa pudo refutarlo?"), 'border-pitch text-pitch-deep'],
+            [t("Judicial"), t("¿Hay razones propias?"), 'border-pitch text-pitch-deep'],
+            [t("Decisión humana"), t("Decide el juez, no el modelo"), 'border-white text-ink'],
           ].map(([t, d, c], i) => (
             <li key={t} className={`border-t-4 pt-3 ${c.split(' ')[0]}`}>
               <p className="font-mono text-xs text-slate-400">0{i + 1}</p>
@@ -226,23 +230,21 @@ export default function Erae() {
 
         <figure className="mt-12 overflow-hidden rounded-xl shadow-[0_12px_32px_rgba(0,0,0,0.12)]">
           <figcaption className="font-tv flex items-center gap-2 bg-pitch px-5 py-2 text-lg font-extrabold uppercase tracking-wide text-ink">
-            <BookOpen className="h-5 w-5" aria-hidden /> Propuesta normativa de la monografía
+            <BookOpen className="h-5 w-5" aria-hidden /> {t("Propuesta normativa de la monografía")}
           </figcaption>
           <blockquote className="bg-white px-5 py-6 font-serif text-lg leading-relaxed text-ink sm:px-8 sm:text-xl">
             <p className="max-w-[60ch]">
-              <strong>Principio de revisión algorítmica procesal.</strong> La utilización de herramientas de inteligencia
-              artificial en el proceso penal requiere transparencia técnica y plena facultad de contradicción sobre los
-              datos y la metodología empleada. La decisión judicial no podrá delegarse en predicciones automatizadas ni
-              privar de derechos si no median condiciones de auditabilidad efectiva y fundamentación humana independiente.
+              <strong>{t('Principio de revisión algorítmica procesal.')}</strong>{' '}
+              {t('La utilización de herramientas de inteligencia artificial en el proceso penal requiere transparencia técnica y plena facultad de contradicción sobre los datos y la metodología empleada. La decisión judicial no podrá delegarse en predicciones automatizadas ni privar de derechos si no median condiciones de auditabilidad efectiva y fundamentación humana independiente.')}
             </p>
           </blockquote>
         </figure>
 
         <div className="mt-12 space-y-4">
-          <Chapter title="Jurisprudencia comparada" meta={`${precedents.length} fallos · EE. UU., Canadá, Alemania, Reino Unido, Europa y Corte IDH`}>
+          <Chapter title={t("Jurisprudencia comparada")} meta={t('{0} fallos · EE. UU., Canadá, Alemania, Reino Unido, Europa y Corte IDH', precedents.length)}>
             <div className="grid gap-5 lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)]">
               <fieldset className="space-y-2">
-                <legend className="sr-only">Precedentes</legend>
+                <legend className="sr-only">{t("Precedentes")}</legend>
                 {precedents.map((p) => (
                   <label
                     key={p.id}
@@ -253,7 +255,7 @@ export default function Erae() {
                     <input className="sr-only" type="radio" name="precedente" checked={p.id === caseId} onChange={() => setCaseId(p.id)} />
                     <span>
                       <span className="block font-serif text-base font-semibold italic text-ink">{p.name}</span>
-                      <span className="block text-xs text-slate-400">{p.court}</span>
+                      <span className="block text-xs text-slate-400">{t(p.court)}</span>
                     </span>
                     <span className="font-mono shrink-0 rounded-sm bg-var px-2 py-0.5 text-xs font-bold text-ink">{p.year}</span>
                   </label>
@@ -262,35 +264,37 @@ export default function Erae() {
 
               <article key={selected.id} className="tv-rise h-fit rounded-lg bg-night/60 p-5 sm:p-6">
                 <h4 className="font-serif text-3xl font-semibold italic text-ink">{selected.name}</h4>
-                <p className="mt-2 text-sm font-semibold text-var-soft">{selected.topic}</p>
+                <p className="mt-2 text-sm font-semibold text-var-soft">{t(selected.topic)}</p>
                 <p className="mt-1 text-sm text-slate-400">
-                  {selected.court} · <span className="font-mono text-slate-300">{selected.citation}</span>
+                  {t(selected.court)} · <span className="font-mono text-slate-300">{selected.citation}</span>
                 </p>
-                <p className="mt-5 leading-relaxed text-slate-200">{selected.summary}</p>
+                <p className="mt-5 leading-relaxed text-slate-200">{t(selected.summary)}</p>
                 {selected.sourceUrl && (
                   <a href={selected.sourceUrl} className="mt-3 inline-block text-sm font-semibold text-pitch-deep underline underline-offset-4">
-                    Fuente oficial: {selected.name}
+                    {t("Fuente oficial:")} {selected.name}
                   </a>
                 )}
                 <div className="mt-5 border-t border-slate-800 pt-4">
                   <p className="mb-1 flex items-center gap-2 text-sm font-semibold text-pitch-deep">
-                    <Gavel className="h-4 w-4" aria-hidden /> Aporte al ERAE
+                    <Gavel className="h-4 w-4" aria-hidden /> {t("Aporte al ERAE")}
                   </p>
-                  <p className="text-sm leading-relaxed text-slate-200">{selected.takeaway}</p>
+                  <p className="text-sm leading-relaxed text-slate-200">{t(selected.takeaway)}</p>
                 </div>
               </article>
             </div>
           </Chapter>
 
-          <Chapter title="Normativa argentina" meta="Constitución Nacional, Ley 25.326, CPPF y Ley 27.785">
+          <Chapter title={t("Normativa argentina")} meta="Constitución Nacional, Ley 25.326, CPPF y Ley 27.785">
             <div className="grid gap-x-6 gap-y-5 sm:grid-cols-2 lg:grid-cols-3">
               {norms.map((n) => (
                 <article key={n.id} className="border-t-2 border-slate-700 pt-3">
                   <p className="font-tv text-base font-bold uppercase tracking-wide text-var-soft">{n.scope}</p>
                   <h4 className="mt-1 font-serif text-xl font-semibold text-ink">{n.name}</h4>
-                  <p className="mt-2 text-sm leading-relaxed text-slate-300">{n.detail}</p>
+                  <p className="mt-2 text-sm leading-relaxed text-slate-300">
+                    {n.id === 'cn18' ? <><GlossaryTerm term="dueProcess" />{t(', inviolabilidad de la defensa en juicio y principio de inocencia.')}</> : t(n.detail)}
+                  </p>
                   <a href={n.sourceUrl} className="mt-2 inline-block text-sm font-semibold text-pitch-deep underline underline-offset-4">
-                    Texto oficial: {n.name}
+                    {t("Texto oficial:")} {n.name}
                   </a>
                 </article>
               ))}
@@ -298,6 +302,7 @@ export default function Erae() {
           </Chapter>
         </div>
       </div>
+      <TeacherPrompt section="erae" />
     </section>
   )
 }

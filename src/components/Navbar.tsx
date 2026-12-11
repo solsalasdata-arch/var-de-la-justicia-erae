@@ -1,5 +1,7 @@
 import { useEffect, useState } from 'react'
-import { ArrowUpRight, Menu, MonitorPlay, X } from 'lucide-react'
+import { GraduationCap, Menu, MonitorPlay, X } from 'lucide-react'
+import { useLocale, useTranslation } from '../i18n'
+import { useTeacherMode } from '../teacher'
 
 const links = [
   { id: 'inicio', label: 'Inicio' },
@@ -7,94 +9,109 @@ const links = [
   { id: 'caso', label: 'Caso Mateo' },
   { id: 'balanza', label: 'Balanza 3D' },
   { id: 'erae', label: 'Estándar ERAE' },
+  { id: 'glosario', label: 'Glosario' },
   { id: 'autoras', label: 'Autoría' },
 ]
 
-export default function Navbar() {
+export default function Navbar({ toggleTeacher }: { toggleTeacher: () => void }) {
+  const t = useTranslation()
+  const locale = useLocale()
+  const teacher = useTeacherMode()
   const [open, setOpen] = useState(false)
-  const [active, setActive] = useState('inicio')
+  const [active, setActive] = useState<string | null>(null)
   const [scrolled, setScrolled] = useState(false)
   const [progress, setProgress] = useState(0)
+  const languageHash = active === 'inicio' ? '' : active ? `#${active}` : window.location.hash
 
   useEffect(() => {
+    const sections = links.map(({ id }) => document.getElementById(id))
     const onScroll = () => {
       setScrolled(window.scrollY > 24)
       const max = document.documentElement.scrollHeight - window.innerHeight
       setProgress(max > 0 ? Math.min(1, window.scrollY / max) : 0)
+      const readingLine = (parseFloat(getComputedStyle(document.documentElement).scrollPaddingTop) || 0) + 1
+      const anchoredAtBottom = window.scrollY >= max - 1 && sections.find((element) => {
+        if (!element || `#${element.id}` !== window.location.hash) return false
+        const { top } = element.getBoundingClientRect()
+        return top >= readingLine && top < window.innerHeight
+      })
+      const section = anchoredAtBottom || sections.find((element) => {
+        const bounds = element?.getBoundingClientRect()
+        return bounds && bounds.top <= readingLine && bounds.bottom > readingLine
+      })
+      if (section) setActive(section.id)
     }
     onScroll()
     window.addEventListener('scroll', onScroll, { passive: true })
-
-    const observer = new IntersectionObserver(
-      (entries) => {
-        entries.forEach((entry) => {
-          if (entry.isIntersecting) setActive(entry.target.id)
-        })
-      },
-      { rootMargin: '-45% 0px -50% 0px' },
-    )
-    links.forEach(({ id }) => {
-      const el = document.getElementById(id)
-      if (el) observer.observe(el)
-    })
+    window.addEventListener('resize', onScroll)
+    window.addEventListener('hashchange', onScroll)
 
     return () => {
       window.removeEventListener('scroll', onScroll)
-      observer.disconnect()
+      window.removeEventListener('resize', onScroll)
+      window.removeEventListener('hashchange', onScroll)
     }
   }, [])
 
   return (
     <nav
-      aria-label="Navegación principal"
+      aria-label={t("Navegación principal")}
       className={`fixed inset-x-0 top-0 z-50 transition-colors duration-300 ${
         scrolled || open ? 'border-b border-white/70 bg-mist/75 backdrop-blur-xl' : 'bg-transparent'
       }`}
     >
-      <div className="mx-auto flex h-[72px] max-w-6xl items-center justify-between px-5">
+      <div className="mx-auto flex h-[72px] max-w-6xl items-center justify-between gap-2 px-3 sm:px-5">
         <a href="#inicio" className="flex items-center gap-2.5 text-ink" onClick={() => setOpen(false)}>
           <span className="grid h-8 w-8 place-items-center rounded-lg bg-ink text-pitch">
             <MonitorPlay className="h-4 w-4" aria-hidden />
           </span>
-          <span className="font-serif text-base font-semibold tracking-tight">El VAR de la Justicia</span>
+          <span className="font-serif text-base font-semibold tracking-tight">{t('El VAR de la Justicia')}</span>
         </a>
 
-        <ul className="hidden items-center gap-0.5 rounded-full border border-white/80 bg-white/45 p-1 backdrop-blur-xl md:flex">
+        <ul className="hidden items-center gap-0.5 rounded-full border border-white/80 bg-white/45 p-1 backdrop-blur-xl xl:flex">
           {links.map(({ id, label }) => (
             <li key={id}>
               <a
                 href={`#${id}`}
                 aria-current={active === id ? 'true' : undefined}
-                className={`rounded-full px-3.5 py-1.5 text-sm font-medium transition-colors ${
+                className={`whitespace-nowrap rounded-full px-2.5 py-1.5 text-sm font-medium transition-colors ${
                   active === id ? 'bg-white text-ink shadow-sm' : 'text-slate-400 hover:text-ink'
                 }`}
               >
-                {label}
+                {t(label)}
               </a>
             </li>
           ))}
         </ul>
 
-        <a
-          href="#caso"
-          className="hidden items-center gap-1.5 rounded-xl bg-ink px-4 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-slate-200 md:inline-flex"
-        >
-          Revisar la jugada <ArrowUpRight className="h-4 w-4" aria-hidden />
-        </a>
-
-        <button
-          type="button"
-          className="rounded-lg p-2 text-slate-300 hover:bg-slate-800 md:hidden"
-          aria-label={open ? 'Cerrar menú' : 'Abrir menú'}
-          aria-expanded={open}
-          onClick={() => setOpen((v) => !v)}
-        >
-          {open ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}
-        </button>
+        <div className="flex shrink-0 items-center gap-1">
+          <button
+            type="button"
+            aria-pressed={teacher}
+            aria-label={t('Modo docente')}
+            onClick={toggleTeacher}
+            className={`inline-flex min-h-[44px] min-w-[44px] items-center justify-center gap-1.5 rounded-lg border border-slate-700 px-2 text-sm font-semibold text-ink ${teacher ? 'bg-pitch' : 'bg-paper'}`}
+          >
+            <GraduationCap className="hidden h-5 w-5 sm:block" aria-hidden />
+            {t('Modo docente')}
+          </button>
+          <a href={`${locale === 'en' ? '/' : '/en/'}${languageHash}`} lang={locale === 'en' ? 'es' : 'en'} hrefLang={locale === 'en' ? 'es' : 'en'} aria-label={locale === 'en' ? 'ES — Español' : 'EN — English'} className="grid min-h-[44px] min-w-[44px] place-items-center rounded-lg font-mono text-sm font-semibold text-ink hover:bg-paper">
+            {locale === 'en' ? 'ES' : 'EN'}
+          </a>
+          <button
+            type="button"
+            className="grid min-h-[44px] min-w-[44px] place-items-center rounded-lg text-slate-300 hover:bg-slate-800 xl:hidden"
+            aria-label={open ? t("Cerrar menú") : t("Abrir menú")}
+            aria-expanded={open}
+            onClick={() => setOpen((v) => !v)}
+          >
+            {open ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}
+          </button>
+        </div>
       </div>
 
       {open && (
-        <ul className="space-y-1 border-t border-slate-800 px-5 pb-5 pt-3 md:hidden">
+        <ul className="max-h-[calc(100dvh-73px)] space-y-1 overflow-y-auto overscroll-contain border-t border-slate-800 px-5 pb-5 pt-3 xl:hidden">
           {links.map(({ id, label }) => (
             <li key={id}>
               <a
@@ -104,7 +121,7 @@ export default function Navbar() {
                   active === id ? 'bg-white text-ink' : 'text-slate-300 hover:bg-white/60'
                 }`}
               >
-                {label}
+                {t(label)}
               </a>
             </li>
           ))}

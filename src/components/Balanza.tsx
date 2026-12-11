@@ -1,7 +1,9 @@
+import { useLocale, useTranslation } from '../i18n'
+import TeacherPrompt from './TeacherPrompt'
 import { lazy, Suspense, useCallback, useState } from 'react'
 import { AlertOctagon, ArrowRight, HelpCircle, Move3d, RotateCcw, Scale } from 'lucide-react'
 import SectionHeader from './SectionHeader'
-import { defenseFacts, displayedScore, formatScore, fullScore, scoreFactors, summarizeScore, type Factor } from '../data/caso'
+import { defenseFacts, formatScore, fullScore, scoreFactors, summarizeScore, type Factor } from '../data/caso'
 import SceneBoundary from './three/SceneBoundary'
 import { hasWebGL, useInView, useReducedMotion } from '../hooks/useMediaFlags'
 
@@ -20,7 +22,7 @@ function message(active: Factor[]) {
   if (!active.some((f) => f.kind === 'erroneo'))
     return 'Quitado el registro que no es de Mateo, las variables que quedan describen condiciones sociales, no hechos del caso.'
   if (active.length === scoreFactors.length)
-    return `Así llegó el ${displayedScore} al expediente: un número sin versión, sin margen de error y sin validación local, que “refuerza” el pedido de prisión preventiva.`
+    return `Así llegó el {0} al expediente: un número sin versión, sin margen de error y sin validación local, que “refuerza” el pedido de prisión preventiva.`
   return 'Cada variable que sacás muestra cuánto del puntaje depende de ella. Ninguna describe una conducta concreta de Mateo.'
 }
 
@@ -44,6 +46,9 @@ function FlatScale({ tilt }: { tilt: number }) {
 }
 
 export default function Balanza() {
+  const t = useTranslation()
+  const locale = useLocale()
+  const displayedScore = formatScore(fullScore.total, locale)
   const [active, setActive] = useState(presets[0].active)
   const reduced = useReducedMotion()
   const { ref, inView, seen } = useInView<HTMLDivElement>()
@@ -66,14 +71,14 @@ export default function Balanza() {
     <section id="balanza" tabIndex={-1} aria-labelledby="balanza-titulo" className="relative border-t border-slate-800 py-24">
       <div className="mx-auto max-w-6xl px-5">
         <SectionHeader
-          chapter="Sala VAR 3D"
+          chapter={t("Sala VAR 3D")}
           tone="alert"
           title={
             <>
-              <span id="balanza-titulo">La balanza del <span className="text-alert">{displayedScore}</span></span>
+              <span id="balanza-titulo">{t("La balanza del")} <span className="text-alert">{displayedScore}</span></span>
             </>
           }
-          intro="Poné y sacá cada variable del puntaje de Mateo y mirá cómo se inclina la balanza. Los pesos son los del desglose del caso hipotético de la monografía."
+          intro={t("Poné y sacá cada variable del puntaje de Mateo y mirá cómo se inclina la balanza. Los pesos son los del desglose del caso hipotético de la monografía.")}
         />
 
         <div className="grid items-stretch gap-6 lg:grid-cols-[1.25fr_1fr]">
@@ -84,9 +89,9 @@ export default function Balanza() {
           >
             <div className="pointer-events-none absolute inset-x-4 top-4 z-10 flex items-start justify-between gap-2 font-mono text-[11px] font-semibold uppercase tracking-wider">
               <span className="rounded-full bg-ink px-3 py-1.5 text-white">
-                Fiscalía · <span className="text-kick-soft">{formatScore(score)}</span>
+                {t("Fiscalía ·")} <span className="text-kick-soft">{formatScore(score, locale)}</span>
               </span>
-              <span className="rounded-full bg-pitch px-3 py-1.5 text-ink">Defensa · {defenseFacts.length} hechos</span>
+              <span className="rounded-full bg-pitch px-3 py-1.5 text-ink">{t("Defensa ·")} {defenseFacts.length} {t("hechos")}</span>
             </div>
             {/* encuadre VAR */}
             <div aria-hidden className="pointer-events-none absolute inset-6 z-10">
@@ -94,7 +99,7 @@ export default function Balanza() {
               <span className="absolute bottom-0 right-0 h-7 w-7 border-b-2 border-r-2 border-ink/50" />
             </div>
 
-            <div className="absolute inset-0 touch-pan-y" role="img" aria-label={`Balanza de la justicia. Puntaje activo ${formatScore(score)} frente a ${defenseFacts.length} hechos verificables de la defensa.`}>
+            <div className="absolute inset-0 touch-pan-y" role="img" aria-label={t('Balanza de la justicia. Puntaje activo {0} frente a {1} hechos verificables de la defensa.', formatScore(score, locale), defenseFacts.length)}>
               {seen && scene !== 'failed' && hasWebGL() ? (
                 <SceneBoundary fallback={<FlatScale tilt={tilt} />} onFailure={onFailure}>
                   <Suspense fallback={<FlatScale tilt={tilt} />}>
@@ -117,7 +122,7 @@ export default function Balanza() {
             </div>
             {scene === 'ready' && (
               <p className="pointer-events-none absolute inset-x-4 bottom-4 z-10 mx-auto flex w-fit items-center gap-1.5 rounded-full bg-white/80 px-3 py-1 text-center text-[11px] font-medium text-slate-300 backdrop-blur">
-                <Move3d className="h-3.5 w-3.5 shrink-0" aria-hidden /> Arrastrá para girar · tocá un bloque para quitarlo
+                <Move3d className="h-3.5 w-3.5 shrink-0" aria-hidden /> {t("Arrastrá para girar · tocá un bloque para quitarlo")}
               </p>
             )}
           </div>
@@ -126,15 +131,15 @@ export default function Balanza() {
           <div className="frost flex flex-col rounded-3xl p-5 sm:p-6">
             <div className="flex items-end justify-between gap-4">
               <div>
-                <p className="text-sm font-semibold text-slate-300">Puntaje simulado que llega al juez</p>
+                <p className="text-sm font-semibold text-slate-300">{t("Puntaje simulado que llega al juez")}</p>
                 <p className="font-mono text-6xl font-bold leading-none tabular-nums text-ink" aria-live="polite">
-                  {formatScore(score)}
+                  {formatScore(score, locale)}
                 </p>
-                <p className="mt-2 text-xs text-slate-400">Puntaje original: {displayedScore}</p>
+                <p className="mt-2 text-xs text-slate-400">{t("Puntaje original:")} {displayedScore}</p>
               </div>
               <div className="text-right">
                 <p className="font-mono text-2xl font-bold tabular-nums text-alert">{wrongShare}%</p>
-                <p className="max-w-[140px] text-xs leading-snug text-slate-400">sale de un dato que no es de Mateo</p>
+                <p className="max-w-[140px] text-xs leading-snug text-slate-400">{t("sale de un dato que no es de Mateo")}</p>
               </div>
             </div>
 
@@ -167,10 +172,10 @@ export default function Balanza() {
                         <HelpCircle className="h-4 w-4 shrink-0 text-slate-400" aria-hidden />
                       )}
                       <span className="flex-1">
-                        <span className={`block text-sm font-semibold text-ink ${active.has(f.id) ? '' : 'line-through'}`}>{f.label}</span>
-                        <span className="block text-xs text-slate-300">{wrong ? 'Dato erróneo' : 'Variable proxy'}</span>
+                        <span className={`block text-sm font-semibold text-ink ${active.has(f.id) ? '' : 'line-through'}`}>{t(f.label)}</span>
+                        <span className="block text-xs text-slate-300">{wrong ? t("Dato erróneo") : t("Variable proxy")}</span>
                       </span>
-                      <span className="font-mono text-sm font-bold tabular-nums text-slate-200">+{formatScore(f.weight)}</span>
+                      <span className="font-mono text-sm font-bold tabular-nums text-slate-200">+{formatScore(f.weight, locale)}</span>
                     </button>
                   </li>
                 )
@@ -188,29 +193,30 @@ export default function Balanza() {
                   }`}
                 >
                   {p.id === 'todo' ? <RotateCcw className="h-3.5 w-3.5" aria-hidden /> : <Scale className="h-3.5 w-3.5" aria-hidden />}
-                  {p.label}
+                  {t(p.label)}
                 </button>
               ))}
             </div>
 
             <p className="mt-5 border-t border-slate-700 pt-4 text-sm leading-relaxed text-slate-300" aria-live="polite">
-              {message(activeFactors)}
+              {t(message(activeFactors), displayedScore)}
             </p>
-            <p className="mt-auto pt-3 text-[11px] text-slate-400">La inclinación de la balanza es ilustrativa.</p>
+            <p className="mt-auto pt-3 text-[11px] text-slate-400">{t("La inclinación de la balanza es ilustrativa.")}</p>
           </div>
         </div>
         <div className="mt-5 flex flex-wrap items-center justify-between gap-4 rounded-xl border border-slate-700 bg-paper p-5">
           <div className="max-w-xl">
-            <h3 className="font-tv text-xl font-bold uppercase text-ink">El número cambia. La decisión no se automatiza.</h3>
+            <h3 className="font-tv text-xl font-bold uppercase text-ink">{t("El número cambia. La decisión no se automatiza.")}</h3>
             <p className="mt-1 text-sm text-slate-300">
-              Quitar variables muestra de dónde sale el puntaje. Para decidir qué valor darle, hace falta revisar cómo se obtuvo, si pudo impugnarse y cómo lo valoró el juez.
+              {t("Quitar variables muestra de dónde sale el puntaje. Para decidir qué valor darle, hace falta revisar cómo se obtuvo, si pudo impugnarse y cómo lo valoró el juez.")}
             </p>
           </div>
           <a href="#revision-erae" className="inline-flex min-h-[44px] items-center gap-2 rounded-lg bg-pitch px-4 text-sm font-bold text-ink hover:bg-pitch-soft">
-            Ir a la mesa de revisión <ArrowRight className="h-4 w-4 shrink-0" aria-hidden />
+            {t("Ir a la mesa de revisión")} <ArrowRight className="h-4 w-4 shrink-0" aria-hidden />
           </a>
         </div>
       </div>
+      <TeacherPrompt section="balanza" />
     </section>
   )
 }

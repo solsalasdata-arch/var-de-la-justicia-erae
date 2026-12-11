@@ -1,7 +1,10 @@
+import { useLocale, useTranslation } from '../i18n'
+import TeacherPrompt from './TeacherPrompt'
+import GlossaryTerm from './GlossaryTerm'
 import { useState } from 'react'
 import { AlertTriangle, Camera, Clock, Eye, Flag, Quote, RotateCcw, Siren, Tv, UserCheck } from 'lucide-react'
 import SectionHeader from './SectionHeader'
-import { displayedScore, fullScore } from '../data/caso'
+import { formatScore, fullScore } from '../data/caso'
 
 type Side = 'cancha' | 'juzgado'
 
@@ -17,6 +20,8 @@ const angles = ['Cámara lateral', 'Cámara cenital', 'Cámara de arco']
 const bars = [42, 58, 31, 74, null, 66, 51]
 
 export default function Prologue() {
+  const t = useTranslation()
+  const locale = useLocale()
   const [side, setSide] = useState<Side>('cancha')
   const [step, setStep] = useState(0)
   const [angle, setAngle] = useState(0)
@@ -40,25 +45,28 @@ export default function Prologue() {
     <section id="prologo" className="relative border-t border-slate-800/60 py-24">
       <div className="mx-auto max-w-6xl px-5">
         <SectionHeader
-          chapter="Previa"
+          chapter={t("Previa")}
           tone="var"
           title={
             <>
-              El partido sin árbitro <span className="text-slate-400">vs.</span> la sala penal
+              {t("El partido sin árbitro")} <span className="text-slate-400">vs.</span> {t("la sala penal")}
             </>
           }
-          intro="En la cancha, una jugada dudosa se detiene y se revisa. En el juzgado, una cifra aparece en la pantalla a las tres de la mañana y no hay repetición posible."
+          intro={t("En la cancha, una jugada dudosa se detiene y se revisa. En el juzgado, una cifra aparece en la pantalla a las tres de la mañana y no hay repetición posible.")}
         />
+        <p className="mb-4 text-slate-300">
+          {t('La revisión en cancha se apoya en el')} <GlossaryTerm term="var" />.
+        </p>
 
         <div
           role="group"
-          aria-label="Escenario del prólogo"
+          aria-label={t("Escenario del prólogo")}
           className="mx-auto mb-8 grid max-w-md grid-cols-2 gap-1 rounded-xl border border-slate-800 bg-slate-850/70 p-1 lg:hidden"
         >
           {(
             [
-              ['cancha', 'En la Cancha'],
-              ['juzgado', 'En el Juzgado'],
+              ['cancha', t("En la Cancha")],
+              ['juzgado', t("En el Juzgado")],
             ] as const
           ).map(([id, label]) => (
             <button
@@ -75,7 +83,7 @@ export default function Prologue() {
                   : 'text-slate-400 hover:text-ink'
               }`}
             >
-              {label}
+              {t(label)}
             </button>
           ))}
         </div>
@@ -89,8 +97,8 @@ export default function Prologue() {
             <div className="pitch-lines absolute inset-0 -z-10 opacity-60" />
             <header className="mb-6 flex items-center justify-between gap-4">
               <div>
-                <h3 className="font-serif text-2xl font-semibold text-ink">En la Cancha</h3>
-                <p className="mt-1 text-sm text-pitch-deep">Minuto 90 · Año 2050</p>
+                <h3 className="font-serif text-2xl font-semibold text-ink">{t("En la Cancha")}</h3>
+                <p className="mt-1 text-sm text-pitch-deep">{t("Minuto 90 · Año 2050")}</p>
               </div>
               <span className="inline-flex items-center gap-1.5 rounded-full border border-pitch/40 bg-pitch/10 px-3 py-1 font-mono text-xs font-semibold text-pitch-deep">
                 <Clock className="h-3.5 w-3.5" aria-hidden /> 90:00
@@ -123,21 +131,21 @@ export default function Prologue() {
               <div className="absolute left-3 top-3 flex items-center gap-2 rounded-md bg-black/50 px-2 py-1 font-mono text-[11px] uppercase tracking-wider text-white/80">
                 {step === 2 ? (
                   <>
-                    <Tv className="h-3 w-3 text-var-soft" aria-hidden /> REPLAY · {angles[angle]} · 0.25x
+                    <Tv className="h-3 w-3 text-var-soft" aria-hidden /> REPLAY · {t(angles[angle])} · 0.25x
                   </>
                 ) : step === 3 ? (
                   <>
-                    <UserCheck className="h-3 w-3 text-pitch-deep" aria-hidden /> Decisión humana
+                    <UserCheck className="h-3 w-3 text-pitch-deep" aria-hidden /> {t("Decisión humana")}
                   </>
                 ) : (
                   <>
-                    <span className="h-1.5 w-1.5 animate-blink rounded-full bg-alert" /> EN VIVO
+                    <span className="h-1.5 w-1.5 animate-blink rounded-full bg-alert" /> {t("EN VIVO")}
                   </>
                 )}
               </div>
               {step >= 1 && step < 3 && (
                 <div className="absolute bottom-3 right-3 rounded-md border border-var/60 bg-var/20 px-2 py-1 font-mono text-[11px] font-bold uppercase tracking-wider text-var-soft">
-                  VAR · Revisión en curso
+                  {t("VAR · Revisión en curso")}
                 </div>
               )}
             </div>
@@ -145,7 +153,7 @@ export default function Prologue() {
             <ol className="space-y-3">
               {replaySteps.map(({ icon: Icon, title, text }, i) => (
                 <li
-                  key={title}
+                  key={t(title)}
                   className={`flex gap-3 rounded-xl border p-3 transition ${
                     i === step
                       ? 'border-pitch/50 bg-pitch/10'
@@ -156,8 +164,8 @@ export default function Prologue() {
                 >
                   <Icon className={`mt-0.5 h-5 w-5 shrink-0 ${i <= step ? 'text-pitch-deep' : 'text-slate-400'}`} aria-hidden />
                   <div>
-                    <p className={`text-sm font-semibold ${i <= step ? 'text-ink' : 'text-slate-300'}`}>{title}</p>
-                    <p className="text-sm text-slate-400">{text}</p>
+                    <p className={`text-sm font-semibold ${i <= step ? 'text-ink' : 'text-slate-300'}`}>{t(title)}</p>
+                    <p className="text-sm text-slate-400">{t(text)}</p>
                   </div>
                 </li>
               ))}
@@ -170,14 +178,14 @@ export default function Prologue() {
                   className="inline-flex items-center gap-2 rounded-lg bg-pitch px-4 py-2 text-sm font-semibold text-ink hover:bg-pitch-soft"
                 >
                   <Eye className="h-4 w-4" aria-hidden />
-                  {step === 2 && angle < angles.length - 1 ? 'Ver otro ángulo' : 'Revisar la jugada'}
+                  {step === 2 && angle < angles.length - 1 ? t("Ver otro ángulo") : t("Revisar la jugada")}
                 </button>
               ) : (
                 <button
                   onClick={reset}
                   className="inline-flex items-center gap-2 rounded-lg border border-slate-700 px-4 py-2 text-sm font-semibold text-slate-200 hover:border-pitch/60"
                 >
-                  <RotateCcw className="h-4 w-4" aria-hidden /> Repetir la secuencia
+                  <RotateCcw className="h-4 w-4" aria-hidden /> {t("Repetir la secuencia")}
                 </button>
               )}
             </div>
@@ -190,8 +198,8 @@ export default function Prologue() {
           >
             <header className="mb-6 flex items-center justify-between gap-4">
               <div>
-                <h3 className="font-serif text-2xl font-semibold text-ink">En el Juzgado</h3>
-                <p className="mt-1 text-sm text-alert-soft">03:00 AM · Sala penal</p>
+                <h3 className="font-serif text-2xl font-semibold text-ink">{t("En el Juzgado")}</h3>
+                <p className="mt-1 text-sm text-alert-soft">{t("03:00 AM · Sala penal")}</p>
               </div>
               <span className="inline-flex items-center gap-1.5 rounded-full border border-alert/40 bg-alert/10 px-3 py-1 font-mono text-xs font-semibold text-alert-soft">
                 <Clock className="h-3.5 w-3.5" aria-hidden /> 03:00
@@ -202,7 +210,7 @@ export default function Prologue() {
               <div className="mb-4 flex items-center justify-between font-mono text-[11px] uppercase tracking-wider text-slate-400">
                 <span>RISK-ASSESS v?.?</span>
                 <span className="flex items-center gap-1.5">
-                  <span className="h-1.5 w-1.5 animate-blink rounded-full bg-alert" /> procesando
+                  <span className="h-1.5 w-1.5 animate-blink rounded-full bg-alert" /> {t("procesando")}
                 </span>
               </div>
               <div className="flex h-28 items-end gap-2" aria-hidden>
@@ -215,23 +223,23 @@ export default function Prologue() {
                 ))}
               </div>
               <div className="mt-5 border-t border-slate-800 pt-4 text-center">
-                <p className="animate-blink font-mono text-3xl font-bold text-alert sm:text-4xl">{displayedScore} / 1,00</p>
-                <p className="mt-1 font-mono text-sm font-semibold tracking-[0.3em] text-alert-soft">— RIESGO ELEVADO</p>
+                <p className="animate-blink font-mono text-3xl font-bold text-alert sm:text-4xl">{formatScore(fullScore.total, locale)} {t("/ 1,00")}</p>
+                <p className="mt-1 font-mono text-sm font-semibold tracking-[0.3em] text-alert-soft">{t("— RIESGO ELEVADO")}</p>
               </div>
             </div>
 
             <ul className="divide-y divide-slate-800 border-y border-slate-800">
               {[
-                ['Repetición en cámara lenta', 'No disponible'],
-                ['Explicación de variables', 'Sin datos'],
-                ['Margen de error', 'Desconocido'],
-                ['Validación para la población local', 'No informada'],
-              ].map(([k, v]) => (
+                [t("Repetición en cámara lenta"), t("No disponible")],
+                [t("Explicación de variables"), t("Sin datos")],
+                [t("Margen de error"), t("Desconocido")],
+                [t("Validación para la población local"), t("No informada"), 'validation' as const],
+              ].map(([k, v, term]) => (
                 <li
                   key={k}
                   className="flex items-center justify-between gap-3 py-3"
                 >
-                  <span className="text-sm text-slate-300">{k}</span>
+                  <span className="text-sm text-slate-300">{term === 'validation' ? <GlossaryTerm term={term}>{k}</GlossaryTerm> : k}</span>
                   <span className="inline-flex items-center gap-1.5 font-mono text-xs font-semibold uppercase text-alert-soft">
                     <AlertTriangle className="h-3.5 w-3.5" aria-hidden /> {v}
                   </span>
@@ -240,8 +248,8 @@ export default function Prologue() {
             </ul>
 
             <p className="mt-6 text-sm leading-relaxed text-slate-400">
-              La fiscalía incorpora el informe. La defensa pide conocer sus fundamentos. El juez debe decidir, y esta vez{' '}
-              <strong className="text-slate-200">no existe una pantalla desde la cual repetir la jugada</strong>.
+              {t("La fiscalía incorpora el informe. La defensa pide conocer sus fundamentos. El juez debe decidir, y esta vez")}{' '}
+              <strong className="text-slate-200">{t("no existe una pantalla desde la cual repetir la jugada")}</strong>.
             </p>
           </article>
         </div>
@@ -249,14 +257,15 @@ export default function Prologue() {
         <figure className="relative mx-auto mt-16 max-w-4xl overflow-hidden rounded-2xl border border-var/30 bg-gradient-to-br from-var/10 via-slate-850/60 to-pitch/10 p-8 sm:p-12">
           <Quote className="absolute -left-2 -top-2 h-24 w-24 text-var/10" aria-hidden />
           <blockquote className="relative font-serif text-2xl italic leading-snug text-ink sm:text-3xl">
-            “Una cifra puede expresar una probabilidad, pero nunca debe confundirse con una sentencia. La inteligencia
-            artificial puede ser asistente de línea. <span className="not-italic text-var-soft">Nunca árbitro.</span>”
+            {t('“Una cifra puede expresar una probabilidad, pero nunca debe confundirse con una sentencia. La inteligencia artificial puede ser asistente de línea.')}{' '}
+            <span className="not-italic text-var-soft">{t('Nunca árbitro.')}</span>”
           </blockquote>
           <figcaption className="mt-6 font-mono text-xs uppercase tracking-[0.2em] text-slate-400">
             — El VAR de la Justicia · Galilea Selena Churquina
           </figcaption>
         </figure>
       </div>
+      <TeacherPrompt section="prologo" />
     </section>
   )
 }
