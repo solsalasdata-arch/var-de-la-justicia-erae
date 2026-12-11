@@ -1,5 +1,5 @@
 import { lazy, Suspense, useCallback, useState } from 'react'
-import { AlertOctagon, HelpCircle, Move3d, RotateCcw, Scale } from 'lucide-react'
+import { AlertOctagon, ArrowRight, HelpCircle, Move3d, RotateCcw, Scale } from 'lucide-react'
 import SectionHeader from './SectionHeader'
 import { defenseFacts, displayedScore, formatScore, fullScore, scoreFactors, summarizeScore, type Factor } from '../data/caso'
 import SceneBoundary from './three/SceneBoundary'
@@ -18,7 +18,7 @@ function message(active: Factor[]) {
   if (active.length === 0)
     return 'Sin el puntaje, a la fiscalía le queda solo la gravedad abstracta del hecho: ninguna prueba fáctica autónoma de peligro de fuga o entorpecimiento.'
   if (!active.some((f) => f.kind === 'erroneo'))
-    return 'Quitado el registro que no es de Mateo, lo que sigue pesando son variables proxy: territorio, educación, entorno y trabajo informal. Condiciones sociales, no hechos.'
+    return 'Quitado el registro que no es de Mateo, las variables que quedan describen condiciones sociales, no hechos del caso.'
   if (active.length === scoreFactors.length)
     return `Así llegó el ${displayedScore} al expediente: un número sin versión, sin margen de error y sin validación local, que “refuerza” el pedido de prisión preventiva.`
   return 'Cada variable que sacás muestra cuánto del puntaje depende de ella. Ninguna describe una conducta concreta de Mateo.'
@@ -63,14 +63,14 @@ export default function Balanza() {
   const presetOn = presets.find((p) => p.active.size === active.size && [...p.active].every((id) => active.has(id)))?.id
 
   return (
-    <section id="balanza" className="relative border-t border-slate-800 py-24">
+    <section id="balanza" tabIndex={-1} aria-labelledby="balanza-titulo" className="relative border-t border-slate-800 py-24">
       <div className="mx-auto max-w-6xl px-5">
         <SectionHeader
           chapter="Sala VAR 3D"
           tone="alert"
           title={
             <>
-              La balanza del <span className="text-alert">{displayedScore}</span>
+              <span id="balanza-titulo">La balanza del <span className="text-alert">{displayedScore}</span></span>
             </>
           }
           intro="Poné y sacá cada variable del puntaje de Mateo y mirá cómo se inclina la balanza. Los pesos son los del desglose del caso hipotético de la monografía."
@@ -116,8 +116,8 @@ export default function Balanza() {
               )}
             </div>
             {scene === 'ready' && (
-              <p className="pointer-events-none absolute bottom-4 left-1/2 z-10 flex -translate-x-1/2 items-center gap-1.5 whitespace-nowrap rounded-full bg-white/80 px-3 py-1 text-[11px] font-medium text-slate-300 backdrop-blur">
-                <Move3d className="h-3.5 w-3.5" aria-hidden /> Arrastrá para girar · tocá un bloque para quitarlo
+              <p className="pointer-events-none absolute inset-x-4 bottom-4 z-10 mx-auto flex w-fit items-center gap-1.5 rounded-full bg-white/80 px-3 py-1 text-center text-[11px] font-medium text-slate-300 backdrop-blur">
+                <Move3d className="h-3.5 w-3.5 shrink-0" aria-hidden /> Arrastrá para girar · tocá un bloque para quitarlo
               </p>
             )}
           </div>
@@ -130,6 +130,7 @@ export default function Balanza() {
                 <p className="font-mono text-6xl font-bold leading-none tabular-nums text-ink" aria-live="polite">
                   {formatScore(score)}
                 </p>
+                <p className="mt-2 text-xs text-slate-400">Puntaje original: {displayedScore}</p>
               </div>
               <div className="text-right">
                 <p className="font-mono text-2xl font-bold tabular-nums text-alert">{wrongShare}%</p>
@@ -197,6 +198,17 @@ export default function Balanza() {
             </p>
             <p className="mt-auto pt-3 text-[11px] text-slate-400">La inclinación de la balanza es ilustrativa.</p>
           </div>
+        </div>
+        <div className="mt-5 flex flex-wrap items-center justify-between gap-4 rounded-xl border border-slate-700 bg-paper p-5">
+          <div className="max-w-xl">
+            <h3 className="font-tv text-xl font-bold uppercase text-ink">El número cambia. La decisión no se automatiza.</h3>
+            <p className="mt-1 text-sm text-slate-300">
+              Quitar variables muestra de dónde sale el puntaje. Para decidir qué valor darle, hace falta revisar cómo se obtuvo, si pudo impugnarse y cómo lo valoró el juez.
+            </p>
+          </div>
+          <a href="#revision-erae" className="inline-flex min-h-[44px] items-center gap-2 rounded-lg bg-pitch px-4 text-sm font-bold text-ink hover:bg-pitch-soft">
+            Ir a la mesa de revisión <ArrowRight className="h-4 w-4 shrink-0" aria-hidden />
+          </a>
         </div>
       </div>
     </section>

@@ -73,6 +73,24 @@
   }
 }
 
+@media print {
+  .print-review-sheet body {
+    background: white;
+  }
+  .print-review-sheet #root > :not(main),
+  .print-review-sheet main > :not(#erae),
+  .print-review-sheet #erae > div > :not(#ficha-erae) {
+    display: none;
+  }
+  .print-review-sheet #erae,
+  .print-review-sheet #erae > div,
+  .print-review-sheet #ficha-erae {
+    max-width: none;
+    border: 0;
+    padding: 0;
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   html {
     scroll-behavior: auto;
