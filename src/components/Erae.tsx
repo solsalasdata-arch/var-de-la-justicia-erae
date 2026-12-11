@@ -117,7 +117,7 @@ export default function Erae() {
                     onClick={() => setOpenPillar(isOpen ? null : p.id)}
                     aria-expanded={isOpen}
                     aria-controls={`checks-${p.id}`}
-                    className={`mt-5 inline-flex items-center gap-1.5 self-start text-sm font-semibold ${t.text}`}
+                    className="mt-5 inline-flex items-center gap-1.5 self-start text-sm font-semibold text-ink hover:underline"
                   >
                     {isOpen ? 'Ocultar checklist' : 'Auditar con checklist'}
                     <ChevronDown className={`h-4 w-4 transition-transform duration-200 ${isOpen ? 'rotate-180' : ''}`} aria-hidden />

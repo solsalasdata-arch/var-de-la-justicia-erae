@@ -1,0 +1,3 @@
+User-agent: *
+Allow: /
+Sitemap: https://var-de-la-justicia-erae.vercel.app/sitemap.xml

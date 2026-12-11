@@ -70,12 +70,12 @@ export default function CaseRelato() {
           <span className="font-tv absolute -top-3 right-4 rotate-2 rounded-sm border-2 border-alert bg-white px-2 py-0.5 text-xs font-bold uppercase text-alert">
             Caso hipotético
           </span>
-          <p className="font-mono text-xs text-slate-600">Expte. N° 0089/26 · Juzgado de Garantías</p>
+          <p className="font-mono text-xs text-slate-400">Expte. N° 0089/26 · Juzgado de Garantías</p>
           <p className="mt-1 font-semibold">Ministerio Público Fiscal c/ Mateo s/ medidas de coerción</p>
           <dl className="mt-4 grid grid-cols-2 gap-x-4 gap-y-3 sm:grid-cols-3">
             {mateoProfile.map(({ k, v }) => (
               <div key={k} className="border-t border-slate-300 pt-2">
-                <dt className="text-xs text-slate-600">{k}</dt>
+                <dt className="text-xs text-slate-400">{k}</dt>
                 <dd className="text-sm font-medium">{v}</dd>
               </div>
             ))}
@@ -228,7 +228,7 @@ export default function CaseRelato() {
           <span className="font-tv absolute -top-3 right-4 rotate-2 rounded-sm border-2 border-alert bg-white px-2 py-0.5 text-xs font-bold uppercase text-alert">
             Caso hipotético
           </span>
-          <p className="font-mono text-xs text-slate-600">Extracto de la resolución · Audiencia de medidas de coerción</p>
+          <p className="font-mono text-xs text-slate-400">Extracto de la resolución · Audiencia de medidas de coerción</p>
           <p className="font-tv text-lg font-extrabold uppercase tracking-wide">Resuelvo</p>
           <p className="mt-1 text-lg font-semibold"><mark className="bg-pitch px-1 text-ink">I. RECHAZAR el pedido de prisión preventiva.</mark> Mateo continuará el proceso en libertad.</p>
           <p className="mt-1">II. Excluir el informe algorítmico como fundamento de la medida de coerción.</p>

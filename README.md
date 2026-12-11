@@ -59,6 +59,8 @@ El sitio se publica en **Vercel** (proyecto conectado a este repositorio, preset
 
 Vercel y CI usan Node 24. Las cabeceras están en `vercel.json`; los smoke tests aplican localmente la misma política. El resumen de CI registra los tamaños inicial y diferido (bytes y gzip), sin umbrales de bloqueo hasta contar con una línea base.
 
+El dominio de producción figura en los metadatos de `index.html`, `public/robots.txt` y `public/sitemap.xml`; actualizalos juntos si cambia. Para regenerar la imagen social después de editar `scripts/social-card.svg`, corré `node scripts/render-social-card.mjs` con Chromium instalado (`npx playwright install chromium`).
+
 ## Estructura
 
 ```
