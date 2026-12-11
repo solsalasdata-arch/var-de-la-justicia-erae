@@ -1,6 +1,7 @@
 import type { ReactNode } from 'react'
 import {
   AlertOctagon,
+  ArrowRight,
   CheckCircle2,
   ChevronDown,
   CloudRain,
@@ -280,10 +281,15 @@ export default function CaseRelato() {
       </div>
     ),
     final: (
-      <p className="font-serif text-lg italic text-slate-100">
-        Mateo sale del juzgado bajo la lluvia. En la vereda, un nene juega a la pelota contra una pared. Mateo hace una
-        gambeta imaginaria y sigue caminando. Su futuro permanece abierto.
-      </p>
+      <>
+        <p className="font-serif text-lg italic text-slate-100">
+          Mateo sale del juzgado bajo la lluvia. En la vereda, un nene juega a la pelota contra una pared. Mateo hace una
+          gambeta imaginaria y sigue caminando. Su futuro permanece abierto.
+        </p>
+        <a href="#balanza" className="mt-3 inline-flex min-h-[44px] items-center gap-2 rounded-lg bg-pitch px-3 font-semibold text-ink hover:bg-pitch-soft">
+          Probar qué pasa al quitar variables <ArrowRight className="h-4 w-4 shrink-0" aria-hidden />
+        </a>
+      </>
     ),
   }
 

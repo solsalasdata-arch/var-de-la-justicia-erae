@@ -73,6 +73,24 @@
   }
 }
 
+@media print {
+  body:has(#ficha-erae) {
+    background: white;
+  }
+  #root:has(#ficha-erae) > :not(main),
+  main:has(#ficha-erae) > :not(#erae),
+  #erae:has(#ficha-erae) > div > :not(#ficha-erae) {
+    display: none;
+  }
+  #erae:has(#ficha-erae),
+  #erae > div:has(#ficha-erae),
+  #ficha-erae {
+    max-width: none;
+    border: 0;
+    padding: 0;
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   html {
     scroll-behavior: auto;

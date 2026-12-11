@@ -1,7 +1,8 @@
-import { useRef, useState } from 'react'
-import { BookOpen, CheckCircle2, ChevronDown, Circle, Gavel, RotateCcw } from 'lucide-react'
+import { useLayoutEffect, useRef, useState } from 'react'
+import { ArrowRight, BookOpen, CheckCircle2, ChevronDown, Circle, Gavel, RotateCcw } from 'lucide-react'
 import SectionHeader from './SectionHeader'
 import Chapter from './Chapter'
+import ReviewSheet from './ReviewSheet'
 import { norms, pillars, precedents } from '../data/erae'
 
 const tone = {
@@ -13,16 +14,25 @@ const tone = {
 export default function Erae() {
   const [checked, setChecked] = useState<Record<string, boolean>>({})
   const [openPillar, setOpenPillar] = useState<string | null>(null)
+  const [step, setStep] = useState<number | null>(null)
   const [caseId, setCaseId] = useState(precedents[0].id)
   const reviewHeading = useRef<HTMLHeadingElement>(null)
+  const stepHeading = useRef<HTMLHeadingElement>(null)
+  const guided = step !== null
+  const result = step === pillars.length
+
+  useLayoutEffect(() => {
+    if (step !== null) stepHeading.current?.focus()
+  }, [step])
 
   const toggle = (key: string) => setChecked((c) => ({ ...c, [key]: !c[key] }))
   const resetChecklist = () => {
     reviewHeading.current?.focus()
     setChecked({})
   }
+  const isChecked = (id: string, i: number) => !!checked[`${id}-${i}`]
   const pillarDone = (id: string, n: number) =>
-    Array.from({ length: n }, (_, i) => checked[`${id}-${i}`]).filter(Boolean).length
+    Array.from({ length: n }, (_, i) => isChecked(id, i)).filter(Boolean).length
 
   const totalChecks = pillars.reduce((a, p) => a + p.checks.length, 0)
   const doneChecks = pillars.reduce((a, p) => a + pillarDone(p.id, p.checks.length), 0)
@@ -43,11 +53,43 @@ export default function Erae() {
           intro="El VAR Jurídico: tres revisiones inseparables antes de que un puntaje pese sobre la libertad de alguien."
         />
 
-        <div className="grid gap-5 lg:grid-cols-3">
+        <div className="mb-5 flex flex-wrap items-center justify-between gap-4 rounded-xl border border-slate-700 bg-paper p-5">
+          <div className="max-w-xl">
+            <h3 id="revision-erae" tabIndex={-1} className="font-tv text-xl font-bold uppercase tracking-wide text-ink">Mesa de revisión</h3>
+            <p className="mt-1 text-sm text-slate-300">
+              Marcá solo lo que pudiste verificar. Podés recorrer las tres dimensiones paso a paso o a tu ritmo: las marcas se conservan al cambiar de modo.
+            </p>
+          </div>
+          <button
+            type="button"
+            onClick={() => setStep(guided ? null : 0)}
+            className="inline-flex min-h-[44px] items-center gap-2 rounded-lg bg-pitch px-4 py-2 text-sm font-bold text-ink hover:bg-pitch-soft"
+          >
+            {guided ? 'Volver a la revisión libre' : 'Iniciar revisión guiada'}
+            {!guided && <ArrowRight className="h-4 w-4" aria-hidden />}
+          </button>
+        </div>
+
+        {guided && (
+          <ol aria-label="Etapas de la revisión guiada" className="mb-4 grid grid-cols-2 gap-2 sm:grid-cols-4">
+            {[...pillars.map((p) => p.title.replace('Revisabilidad ', '')), 'Ficha'].map((label, index) => (
+              <li
+                key={label}
+                aria-current={step === index ? 'step' : undefined}
+                className={`rounded-lg border px-3 py-2 text-sm font-semibold ${step === index ? 'border-ink bg-ink text-white' : 'border-slate-700 text-slate-300'}`}
+              >
+                <span className="mr-2 font-mono text-xs">0{index + 1}</span>{label}
+              </li>
+            ))}
+          </ol>
+        )}
+
+        <div className={guided ? 'grid' : 'grid gap-5 lg:grid-cols-3'}>
           {pillars.map((p, idx) => {
+            if (guided && step !== idx) return null
             const t = tone[p.color]
             const n = pillarDone(p.id, p.checks.length)
-            const isOpen = openPillar === p.id
+            const isOpen = guided || openPillar === p.id
             const Icon = p.icon
             return (
               <article key={p.id} className={`flex flex-col overflow-hidden rounded-xl border-2 bg-slate-850/70 ${isOpen ? t.border : 'border-slate-800'}`}>
@@ -60,11 +102,17 @@ export default function Erae() {
                   </span>
                 </header>
                 <div className="flex flex-1 flex-col p-5">
-                  <h3 className="sr-only">{p.title}</h3>
+                  <h3
+                    ref={guided ? stepHeading : undefined}
+                    tabIndex={guided ? -1 : undefined}
+                    className={guided ? 'font-serif text-2xl font-bold text-ink' : 'sr-only'}
+                  >
+                    {p.title}
+                  </h3>
                   <p className="text-sm text-slate-400">Dimensión {idx + 1} de 3</p>
                   <p className="mt-2 leading-relaxed text-slate-200">{p.summary}</p>
 
-                  <button
+                  {!guided && <button
                     type="button"
                     onClick={() => setOpenPillar(isOpen ? null : p.id)}
                     aria-expanded={isOpen}
@@ -73,12 +121,12 @@ export default function Erae() {
                   >
                     {isOpen ? 'Ocultar checklist' : 'Auditar con checklist'}
                     <ChevronDown className={`h-4 w-4 transition-transform duration-200 ${isOpen ? 'rotate-180' : ''}`} aria-hidden />
-                  </button>
+                  </button>}
 
                   <div id={`checks-${p.id}`} hidden={!isOpen} className="mt-4 space-y-2">
                     {p.checks.map((c, i) => {
                       const key = `${p.id}-${i}`
-                      const on = !!checked[key]
+                      const on = isChecked(p.id, i)
                       return (
                         <button
                           key={key}
@@ -112,6 +160,23 @@ export default function Erae() {
             )
           })}
         </div>
+
+        {result && <ReviewSheet headingRef={stepHeading} isChecked={isChecked} complete={complete} />}
+
+        {guided && (
+          <div className="mt-4 flex flex-wrap justify-end gap-2">
+            {step > 0 && (
+              <button type="button" onClick={() => setStep(step - 1)} className="min-h-[44px] rounded-lg border border-slate-700 px-4 text-sm font-semibold text-ink hover:bg-paper">
+                Paso anterior
+              </button>
+            )}
+            {!result && (
+              <button type="button" onClick={() => setStep(step + 1)} className="min-h-[44px] rounded-lg bg-ink px-4 text-sm font-semibold text-white hover:bg-slate-200">
+                {step === pillars.length - 1 ? 'Ver ficha de revisión' : 'Siguiente dimensión'}
+              </button>
+            )}
+          </div>
+        )}
 
         <div
           className={`mt-5 flex flex-col items-start justify-between gap-4 rounded-xl border-2 p-5 sm:flex-row sm:items-center ${
