@@ -38,3 +38,29 @@ test('publica metadatos coherentes e imagen social sin ejecutar React', async ({
   expect(sitemap.ok()).toBe(true)
   expect(await sitemap.text()).toContain(`<loc>${canonical}</loc>`)
 })
+
+test('publica metadatos ingleses y alternativos recíprocos sin JavaScript', async ({ page, request }) => {
+  const es = 'https://var-de-la-justicia-erae.vercel.app/'
+  const en = `${es}en/`
+  for (const path of ['/', '/en/']) {
+    await page.goto(path)
+    await expect(page.locator('link[hreflang="es"]')).toHaveAttribute('href', es)
+    await expect(page.locator('link[hreflang="en"]')).toHaveAttribute('href', en)
+  }
+  await expect(page.locator('html')).toHaveAttribute('lang', 'en')
+  await expect(page).toHaveTitle('El VAR de la Justicia · AI and criminal justice')
+  await expect(page.locator('link[rel="canonical"]')).toHaveAttribute('href', en)
+  await expect(page.locator('meta[property="og:url"]')).toHaveAttribute('content', en)
+  const description = await page.locator('meta[name="description"]').getAttribute('content')
+  expect(description).toContain('Mateo’s fictional case')
+  for (const selector of ['meta[property="og:description"]', 'meta[name="twitter:description"]']) {
+    await expect(page.locator(selector)).toHaveAttribute('content', description)
+  }
+  const image = new URL(await page.locator('meta[property="og:image"]').getAttribute('content'))
+  expect(image.href).toBe(`${es}var-justicia-social-en.png`)
+  const res = await request.get(image.pathname)
+  expect(res.ok()).toBe(true)
+  const png = await res.body()
+  expect([png.readUInt32BE(16), png.readUInt32BE(20)]).toEqual([1200, 630])
+  expect(await (await request.get('/sitemap.xml')).text()).toContain(`<loc>${en}</loc>`)
+})

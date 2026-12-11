@@ -73,6 +73,27 @@
   }
 }
 
+.glossary-popover {
+  position: fixed;
+  inset: auto 0 1rem;
+  margin: 0 auto;
+  max-width: min(28rem, calc(100% - 2rem));
+  max-height: calc(100dvh - 2rem);
+  overflow: auto;
+}
+
+:root[data-teacher] {
+  font-size: 112.5%;
+  scroll-behavior: auto;
+}
+
+:root[data-teacher] *,
+:root[data-teacher] *::before,
+:root[data-teacher] *::after {
+  animation: none !important;
+  transition: none !important;
+}
+
 @media print {
   .print-review-sheet body {
     background: white;

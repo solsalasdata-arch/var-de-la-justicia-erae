@@ -60,7 +60,10 @@ export const scoreFactors: Factor[] = [
   },
 ]
 
-export const formatScore = (hundredths: number) => (hundredths / 100).toFixed(2).replace('.', ',')
+export const formatScore = (hundredths: number, locale: 'es' | 'en' = 'es') => {
+  const score = (hundredths / 100).toFixed(2)
+  return locale === 'es' ? score.replace('.', ',') : score
+}
 
 export function summarizeScore(factors: readonly Factor[]) {
   const total = factors.reduce((sum, f) => sum + f.weight, 0)
@@ -79,7 +82,7 @@ export const technicalGaps = [
 ]
 
 export const prosecutionGrounds = [
-  { label: `Puntaje algorítmico ${displayedScore} “refuerza” el peligro procesal`, algorithmic: true },
+  { label: 'Puntaje algorítmico {0} “refuerza” el peligro procesal', algorithmic: true },
   { label: 'Gravedad abstracta del hecho investigado', algorithmic: false },
 ]
 

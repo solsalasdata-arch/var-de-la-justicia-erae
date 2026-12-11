@@ -2,9 +2,9 @@ import { cleanup, render, screen } from '@testing-library/react'
 import { afterEach, expect, it, vi } from 'vitest'
 import Prologue from './Prologue'
 
-vi.mock('../data/caso', () => ({
-  displayedScore: '0,58',
-  fullScore: { total: 58 },
+vi.mock(import('../data/caso'), async (importOriginal) => ({
+  ...await importOriginal(),
+  fullScore: { total: 58, wrongShare: 0 },
 }))
 
 afterEach(cleanup)
