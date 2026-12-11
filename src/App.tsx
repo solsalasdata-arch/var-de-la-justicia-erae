@@ -14,17 +14,22 @@ import { readTeacherMode, TeacherContext, teacherKey } from './teacher'
 export default function App() {
   const t = useTranslation()
   const [teacherMode, setTeacherMode] = useState(readTeacherMode)
-  const teacherAnchor = useRef<string | null>(null)
-  const toggleTeacher = (section: string | null) => {
-    teacherAnchor.current = section
+  const teacherAnchor = useRef<{ element: Element; top: number } | null>(null)
+  const toggleTeacher = () => {
+    const readingLine = (parseFloat(getComputedStyle(document.documentElement).scrollPaddingTop) || 0) + 1
+    const hit = document.elementsFromPoint(window.innerWidth / 2, readingLine)
+      .find((element) => element.matches('#contenido *'))
+    const element = hit?.closest('button, a') ?? hit
+    teacherAnchor.current = element ? { element, top: element.getBoundingClientRect().top } : null
     setTeacherMode((value) => !value)
   }
 
   useLayoutEffect(() => {
     document.documentElement.toggleAttribute('data-teacher', teacherMode)
-    if (teacherAnchor.current) {
-      document.getElementById(teacherAnchor.current)?.scrollIntoView({ behavior: 'instant' })
-      teacherAnchor.current = null
+    const anchor = teacherAnchor.current
+    teacherAnchor.current = null
+    if (anchor?.element.isConnected) {
+      window.scrollBy({ top: anchor.element.getBoundingClientRect().top - anchor.top, behavior: 'instant' })
     }
     try {
       localStorage.setItem(teacherKey, teacherMode ? 'on' : 'off')

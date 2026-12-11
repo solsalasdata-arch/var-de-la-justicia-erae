@@ -134,5 +134,21 @@ for (const width of [390, 1280]) {
       await expect(heading).toBeInViewport()
       await expect(page).toHaveURL(/#balanza$/)
     }
+
+    if (width === 390) {
+      const control = page.locator('#balanza button[aria-pressed]').first()
+      await page.evaluate(() => document.fonts.ready)
+      await control.evaluate((element) => element.scrollIntoView({ behavior: 'instant' }))
+      const top = await control.evaluate((element) => element.getBoundingClientRect().top)
+      await expect(heading).not.toBeInViewport()
+      for (const pressed of ['true', 'false']) {
+        await teaching.click()
+        await expect(teaching).toHaveAttribute('aria-pressed', pressed)
+        await expect(control).toBeInViewport()
+        await expect.poll(() => control.evaluate(
+          (element, previousTop) => Math.abs(element.getBoundingClientRect().top - previousTop), top,
+        )).toBeLessThan(2)
+      }
+    }
   })
 }

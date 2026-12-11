@@ -13,7 +13,7 @@ const links = [
   { id: 'autoras', label: 'Autoría' },
 ]
 
-export default function Navbar({ toggleTeacher }: { toggleTeacher: (section: string | null) => void }) {
+export default function Navbar({ toggleTeacher }: { toggleTeacher: () => void }) {
   const t = useTranslation()
   const locale = useLocale()
   const teacher = useTeacherMode()
@@ -89,7 +89,7 @@ export default function Navbar({ toggleTeacher }: { toggleTeacher: (section: str
             type="button"
             aria-pressed={teacher}
             aria-label={t('Modo docente')}
-            onClick={() => toggleTeacher(active)}
+            onClick={toggleTeacher}
             className={`inline-flex min-h-[44px] min-w-[44px] items-center justify-center gap-1.5 rounded-lg border border-slate-700 px-2 text-sm font-semibold text-ink ${teacher ? 'bg-pitch' : 'bg-paper'}`}
           >
             <GraduationCap className="hidden h-5 w-5 sm:block" aria-hidden />
