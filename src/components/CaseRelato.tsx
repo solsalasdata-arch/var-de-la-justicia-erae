@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState, type ReactNode } from 'react'
+import { useEffect, useState, type ReactNode } from 'react'
 import {
   AlertOctagon,
   CheckCircle2,
@@ -49,75 +49,45 @@ const indexOf = (id: string) => plays.findIndex((p) => p.id === id)
 
 export default function CaseRelato() {
   const [shown, setShown] = useState(1)
-  const [playing, setPlaying] = useState(false)
+  const [mode, setMode] = useState<'ready' | 'playing' | 'paused'>('ready')
   const [subtracted, setSubtracted] = useState(false)
   const [fullRes, setFullRes] = useState(false)
-  const started = useRef(false)
-  const sectionRef = useRef<HTMLElement>(null)
-
   const finished = shown >= plays.length
+  const playing = mode === 'playing' && !finished
   const reached = (id: string) => shown > indexOf(id)
 
   useEffect(() => {
-    const el = sectionRef.current
-    if (!el) return
-    const io = new IntersectionObserver(
-      ([entry]) => {
-        if (entry.isIntersecting && !started.current) {
-          started.current = true
-          setPlaying(true)
-        }
-      },
-      { threshold: 0.35 },
-    )
-    io.observe(el)
-    return () => io.disconnect()
-  }, [])
-
-  useEffect(() => {
-    if (!playing || finished) return
+    if (!playing) return
     const t = window.setTimeout(() => setShown((s) => Math.min(s + 1, plays.length)), STEP_MS)
     return () => clearTimeout(t)
-  }, [playing, shown, finished])
+  }, [playing, shown])
 
-  const subtractionAt = indexOf('sustraccion') + 1
-  const autoSubtracted = useRef(false)
-  useEffect(() => {
-    if (shown < subtractionAt || autoSubtracted.current) return
-    const t = window.setTimeout(
-      () => {
-        autoSubtracted.current = true
-        setSubtracted(true)
-      },
-      shown === subtractionAt ? 1400 : 0,
-    )
-    return () => clearTimeout(t)
-  }, [shown, subtractionAt])
-
-  const next = () => setShown((s) => Math.min(s + 1, plays.length))
+  const next = () => {
+    setMode('paused')
+    setShown((s) => Math.min(s + 1, plays.length))
+  }
   const all = () => {
-    autoSubtracted.current = true
+    setMode('paused')
     setShown(plays.length)
-    setSubtracted(true)
-    setPlaying(false)
   }
   const reset = () => {
-    autoSubtracted.current = false
     setShown(1)
     setSubtracted(false)
     setFullRes(false)
-    setPlaying(true)
+    setMode('ready')
   }
+  const toggleSubtraction = () => {
+    setMode('paused')
+    setSubtracted((v) => !v)
+  }
+  const status = finished ? 'Final' : playing ? 'En vivo' : mode === 'paused' ? 'En pausa' : 'Listo para empezar'
 
-  const withAi = prosecutionGrounds.reduce((a, g) => a + g.weight, 0)
-  const autonomous = prosecutionGrounds.filter((g) => !g.algorithmic).reduce((a, g) => a + g.weight, 0)
   const requested = reached('fiscal')
-  const support = !requested ? 0 : subtracted ? autonomous : withAi
   const verdict = !requested
     ? 'Sin pedido de la fiscalía'
     : subtracted
-      ? 'Insuficiente (0 pruebas fácticas autónomas de peligro de fuga o entorpecimiento)'
-      : 'Aparentemente sólido (con IA)'
+      ? 'Queda la gravedad abstracta del hecho, sin pruebas fácticas autónomas de fuga o entorpecimiento.'
+      : 'La fiscalía invoca un puntaje simulado; no acredita por sí solo un peligro procesal.'
   const current = plays[shown - 1]
   const total = scoreFactors.reduce((a, f) => a + f.weight, 0)
 
@@ -234,7 +204,7 @@ export default function CaseRelato() {
             role="switch"
             aria-checked={subtracted}
             aria-labelledby="switch-label"
-            onClick={() => setSubtracted((v) => !v)}
+            onClick={toggleSubtraction}
             className={`relative h-8 w-14 shrink-0 rounded-full border transition-colors ${subtracted ? 'border-pitch bg-pitch' : 'border-slate-500 bg-slate-800'}`}
           >
             <span className={`absolute top-1 h-6 w-6 rounded-full bg-white transition-[left] duration-200 ${subtracted ? 'left-7' : 'left-1'}`} />
@@ -249,7 +219,7 @@ export default function CaseRelato() {
                 className={`flex items-center justify-between gap-3 border-b border-slate-800 pb-2 text-sm ${removed ? 'text-slate-400 line-through' : 'text-slate-200'}`}
               >
                 <span>{g.label}</span>
-                <span className="shrink-0 font-mono text-xs tabular-nums">{removed ? '—' : `${g.weight}%`}</span>
+                {removed && <span className="shrink-0 text-xs no-underline">Retirado</span>}
               </li>
             )
           })}
@@ -351,59 +321,53 @@ export default function CaseRelato() {
   }
 
   return (
-    <section id="caso" ref={sectionRef} className="relative border-t border-slate-800 py-24">
+    <section id="caso" className="relative border-t border-slate-800 py-24">
       <div className="mx-auto max-w-6xl px-5">
         <SectionHeader
           chapter="En vivo"
           tone="alert"
           title="Una estadística puede convertirse en una celda"
-          intro="Caso hipotético, dinámicas reales. La Sala VAR Jurídica, minuto a minuto: pausalo o adelantalo cuando quieras."
+          intro="Caso hipotético, dinámicas reales. El 0,89 es un puntaje inventado para el relato: no mide el peligro procesal ni la suficiencia de un pedido de prisión preventiva."
         />
+
+        <div role="group" aria-label="Controles del relato" className="sticky top-[72px] z-30 mb-6 flex flex-wrap gap-1 rounded-xl border border-slate-700 bg-paper p-2">
+          <button
+            type="button"
+            onClick={() => finished ? reset() : setMode(playing ? 'paused' : 'playing')}
+            className="inline-flex min-h-[44px] items-center gap-2 rounded-lg bg-ink px-3 text-sm font-semibold text-white hover:bg-slate-200"
+          >
+            {finished ? <RotateCcw className="h-4 w-4" aria-hidden /> : playing ? <Pause className="h-4 w-4" aria-hidden /> : <Play className="h-4 w-4" aria-hidden />}
+            {finished ? 'Repetir el partido' : playing ? 'Pausar' : mode === 'ready' ? 'Iniciar relato' : 'Reanudar'}
+          </button>
+          {!finished && (
+            <>
+              <button type="button" onClick={next} className="inline-flex min-h-[44px] items-center gap-2 rounded-lg px-3 text-sm font-semibold text-ink hover:bg-slate-800">
+                <SkipForward className="h-4 w-4" aria-hidden /> Siguiente jugada
+              </button>
+              <button type="button" onClick={all} className="inline-flex min-h-[44px] items-center gap-2 rounded-lg px-3 text-sm font-semibold text-ink hover:bg-slate-800">
+                <FastForward className="h-4 w-4" aria-hidden /> Ver todo
+              </button>
+            </>
+          )}
+        </div>
 
         <div className="grid gap-6 lg:grid-cols-[minmax(0,4fr)_minmax(0,7fr)]">
           {/* Compact live bar (mobile) */}
-          <div className="sticky top-16 z-30 -mx-5 flex items-center gap-3 border-y border-slate-700 bg-paper/95 px-5 py-2.5 lg:hidden">
-            <span className="font-tv flex items-center gap-1.5 rounded-sm bg-alert px-2 py-0.5 text-sm font-bold uppercase text-ink">
-              <span className={`h-2 w-2 rounded-full bg-alert ${playing && !finished ? 'tv-pulse' : ''}`} />
-              {finished ? 'Final' : 'Vivo'}
+          <div className="-mx-5 flex items-center gap-3 border-y border-slate-700 bg-paper/95 px-5 py-2.5 lg:hidden">
+            <span className="font-tv flex items-center gap-1.5 rounded-sm bg-alert px-2 py-0.5 text-sm font-bold uppercase text-white">
+              {status}
             </span>
             <span className="font-mono text-base font-bold tabular-nums text-ink">{current.minute}</span>
-            <span className="min-w-0 flex-1">
-              <span className="block h-2 overflow-hidden rounded-full bg-slate-800">
-                <span
-                  style={{ width: `${support}%` }}
-                  className={`block h-full rounded-full transition-[width] duration-700 ease-out ${subtracted ? 'bg-alert' : 'bg-var'}`}
-                />
-              </span>
-              <span className="mt-0.5 block truncate text-xs text-slate-300">Fundamento: {support}%</span>
+            <span className="min-w-0 flex-1 text-xs text-slate-300">
+              {!requested ? 'Sin pedido fiscal' : subtracted ? 'Sin el informe IA' : 'Con el informe IA'}
             </span>
-            {finished ? (
-              <button type="button" onClick={reset} aria-label="Repetir el partido" className="grid h-11 w-11 place-items-center rounded-lg border border-slate-600 text-ink">
-                <RotateCcw className="h-4 w-4" aria-hidden />
-              </button>
-            ) : (
-              <>
-                <button
-                  type="button"
-                  onClick={() => setPlaying((v) => !v)}
-                  aria-label={playing ? 'Pausar' : 'Reanudar'}
-                  className="grid h-11 w-11 place-items-center rounded-lg bg-ink text-white"
-                >
-                  {playing ? <Pause className="h-4 w-4" aria-hidden /> : <Play className="h-4 w-4" aria-hidden />}
-                </button>
-                <button type="button" onClick={next} aria-label="Siguiente jugada" className="grid h-11 w-11 place-items-center rounded-lg border border-slate-600 text-ink">
-                  <SkipForward className="h-4 w-4" aria-hidden />
-                </button>
-              </>
-            )}
           </div>
 
           {/* Live scoreboard */}
-          <aside className="hidden h-fit overflow-hidden rounded-xl border-2 border-slate-700 bg-paper lg:sticky lg:top-24 lg:block">
-            <div className="font-tv flex items-center justify-between bg-alert px-4 py-2 text-lg font-bold uppercase tracking-wider text-ink">
+          <aside className="hidden h-fit overflow-hidden rounded-xl border-2 border-slate-700 bg-paper lg:sticky lg:top-36 lg:block">
+            <div className="font-tv flex items-center justify-between bg-alert px-4 py-2 text-lg font-bold uppercase tracking-wider text-white">
               <span className="flex items-center gap-2">
-                <span className={`h-2.5 w-2.5 rounded-full bg-alert ${playing && !finished ? 'tv-pulse' : ''}`} />
-                {finished ? 'Final del partido' : 'En vivo · Sala VAR'}
+                {status} · Sala VAR
               </span>
               <span className="font-mono text-base tabular-nums">{current.minute}</span>
             </div>
@@ -414,10 +378,10 @@ export default function CaseRelato() {
             </div>
 
             <div className="flex items-center justify-between border-b border-slate-800 px-5 py-4">
-              <span className="font-tv text-lg font-bold uppercase tracking-wide text-slate-300">Informe IA</span>
+              <span className="font-tv text-lg font-bold uppercase tracking-wide text-slate-300">Informe IA simulado</span>
               <span
                 className={`font-mono text-2xl font-bold tabular-nums ${
-                  reached('auditoria') ? 'text-slate-400 line-through decoration-alert decoration-2' : reached('score') ? 'text-alert-soft' : 'text-slate-500'
+                  subtracted ? 'text-slate-400 line-through decoration-alert decoration-2' : reached('score') ? 'text-alert-soft' : 'text-slate-400'
                 }`}
               >
                 {reached('score') ? '0,89 / 1,00' : '— / —'}
@@ -425,64 +389,16 @@ export default function CaseRelato() {
             </div>
 
             <div className="px-5 py-4" aria-live="polite">
-              <div className="mb-2 flex items-baseline justify-between gap-2">
-                <p className="font-tv text-lg font-bold uppercase tracking-wide text-slate-300">Fundamento de la preventiva</p>
-                <p className="font-mono text-sm font-bold tabular-nums text-slate-100">{support}%</p>
-              </div>
-              <div className="h-4 overflow-hidden rounded-full bg-slate-800">
-                <div
-                  style={{ width: `${support}%` }}
-                  className={`h-full rounded-full transition-[width] duration-700 ease-out ${subtracted ? 'bg-alert' : 'bg-var'}`}
-                />
-              </div>
+              <p className="font-tv text-lg font-bold uppercase tracking-wide text-slate-300">Argumento de la fiscalía</p>
               <p className={`mt-2 text-sm font-semibold ${!requested ? 'text-slate-400' : subtracted ? 'text-alert-soft' : 'text-var-soft'}`}>
                 {verdict}
               </p>
             </div>
 
-            <div className="flex flex-wrap gap-2 border-t border-slate-800 bg-night/60 px-5 py-4">
-              {!finished && (
-                <button
-                  type="button"
-                  onClick={() => setPlaying((v) => !v)}
-                  className="inline-flex min-h-[44px] items-center gap-2 rounded-lg bg-ink px-4 text-sm font-semibold text-white hover:bg-slate-200"
-                >
-                  {playing ? <Pause className="h-4 w-4" aria-hidden /> : <Play className="h-4 w-4" aria-hidden />}
-                  {playing ? 'Pausar' : 'Reanudar'}
-                </button>
-              )}
-              {!finished && (
-                <button
-                  type="button"
-                  onClick={next}
-                  className="inline-flex min-h-[44px] items-center gap-2 rounded-lg border border-slate-600 px-4 text-sm font-semibold text-ink hover:border-var hover:text-var-soft"
-                >
-                  <SkipForward className="h-4 w-4" aria-hidden /> Siguiente jugada
-                </button>
-              )}
-              {!finished && (
-                <button
-                  type="button"
-                  onClick={all}
-                  className="inline-flex min-h-[44px] items-center gap-2 rounded-lg px-3 text-sm font-semibold text-slate-300 hover:text-ink"
-                >
-                  <FastForward className="h-4 w-4" aria-hidden /> Ver todo
-                </button>
-              )}
-              {finished && (
-                <button
-                  type="button"
-                  onClick={reset}
-                  className="inline-flex min-h-[44px] items-center gap-2 rounded-lg border border-slate-600 px-4 text-sm font-semibold text-ink hover:border-pitch hover:text-pitch-deep"
-                >
-                  <RotateCcw className="h-4 w-4" aria-hidden /> Repetir el partido
-                </button>
-              )}
-            </div>
           </aside>
 
           {/* Minute-by-minute feed */}
-          <ol className="relative space-y-4" aria-label="Relato minuto a minuto">
+          <ol className="relative space-y-4 [&_button]:scroll-mt-32" aria-label="Relato minuto a minuto">
             {plays.slice(0, shown).map((p) => {
               const Icon = p.icon
               return (
@@ -507,7 +423,7 @@ export default function CaseRelato() {
                 <span />
                 <p className="flex items-center gap-2 rounded-xl border border-dashed border-slate-700 px-4 py-3 text-sm text-slate-400">
                   <span className={`h-2 w-2 rounded-full bg-var ${playing ? 'tv-pulse' : ''}`} />
-                  {playing ? 'Se viene la próxima jugada…' : 'Relato en pausa'}
+                  {playing ? 'Se viene la próxima jugada…' : mode === 'ready' ? 'Elegí cómo seguir el relato.' : 'Relato en pausa'}
                 </p>
               </li>
             )}

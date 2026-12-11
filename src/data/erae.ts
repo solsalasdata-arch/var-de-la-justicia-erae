@@ -75,6 +75,7 @@ export type Precedent = {
   topic: string
   summary: string
   takeaway: string
+  sourceUrl?: string
 }
 
 export const precedents: Precedent[] = [
@@ -84,6 +85,7 @@ export const precedents: Precedent[] = [
     court: 'Corte Suprema de Wisconsin (EE. UU.)',
     year: '2016',
     citation: '881 N.W.2d 749 (Wis. 2016)',
+    sourceUrl: 'https://www.wicourts.gov/sc/opinion/DisplayDocument.pdf?content=pdf&seqNo=171690',
     topic: 'Evaluación de riesgo · COMPAS',
     summary:
       'Examinó el uso del instrumento COMPAS en la determinación de la pena. Permitió su consideración bajo advertencias y limitaciones, sin admitir que el puntaje sustituya el razonamiento judicial.',
@@ -96,6 +98,7 @@ export const precedents: Precedent[] = [
     court: 'Corte Suprema de Canadá',
     year: '2018',
     citation: '2018 SCC 30, [2018] 2 S.C.R. 165',
+    sourceUrl: 'https://www.scc-csc.ca/cases-dossiers/search-recherche/37233/',
     topic: 'Instrumentos actuariales · validez poblacional',
     summary:
       'Abordó el uso de instrumentos actuariales de evaluación respecto de personas indígenas privadas de libertad y la necesidad de examinar su validez para esa población.',
@@ -108,6 +111,7 @@ export const precedents: Precedent[] = [
     court: 'Tribunal Constitucional Federal de Alemania',
     year: '2023',
     citation: '1 BvR 1547/19, 1 BvR 2634/20 (16/02/2023)',
+    sourceUrl: 'https://www.bundesverfassungsgericht.de/SharedDocs/Entscheidungen/EN/2023/02/rs20230216_1bvr154719en.html',
     topic: 'Análisis policial automatizado · Hesse y Hamburgo',
     summary:
       'Examinó normas de Hesse y Hamburgo sobre análisis automatizado de datos policiales y advirtió que ese tratamiento puede intensificar la vigilancia estatal.',
@@ -120,6 +124,7 @@ export const precedents: Precedent[] = [
     court: 'Corte de Apelación de Inglaterra y Gales',
     year: '2020',
     citation: '[2020] EWCA Civ 1058',
+    sourceUrl: 'https://caselaw.nationalarchives.gov.uk/ewca/civ/2020/1058',
     topic: 'Reconocimiento facial automatizado',
     summary: 'Examinó el uso policial de reconocimiento facial automatizado en espacios públicos del Reino Unido.',
     takeaway:
@@ -131,6 +136,7 @@ export const precedents: Precedent[] = [
     court: 'Tribunal Europeo de Derechos Humanos',
     year: '2023',
     citation: 'Solicitud n.º 11596/17 (04/07/2023)',
+    sourceUrl: 'https://hudoc.echr.coe.int/eng?i=001-225655',
     topic: 'Reconocimiento facial · protesta pacífica',
     summary:
       'Abordó la utilización de reconocimiento facial contra una persona que había participado en una protesta pacífica.',
@@ -142,6 +148,7 @@ export const precedents: Precedent[] = [
     court: 'Tribunal de Justicia de la Unión Europea',
     year: '2023',
     citation: 'C-634/21 (07/12/2023)',
+    sourceUrl: 'https://publications.europa.eu/resource/cellar/acd82fb9-94e3-11ee-b164-01aa75ed71a1.0011.05/DOC_1',
     topic: 'Puntuación automatizada · influencia material',
     summary:
       'Examinó la elaboración automatizada de puntuaciones crediticias y la relevancia que adquieren en decisiones de terceros.',
@@ -161,42 +168,50 @@ export const precedents: Precedent[] = [
   },
 ]
 
-export type Norm = { id: string; name: string; scope: string; detail: string }
+export type Norm = { id: string; name: string; scope: string; detail: string; sourceUrl: string }
+
+const constitutionUrl = 'https://www.argentina.gob.ar/normativa/nacional/ley-24430-804/texto'
 
 export const norms: Norm[] = [
   {
     id: 'cn18',
     name: 'Art. 18 CN',
+    sourceUrl: constitutionUrl,
     scope: 'Constitución Nacional',
     detail: 'Debido proceso, inviolabilidad de la defensa en juicio y principio de inocencia.',
   },
   {
     id: 'cn19',
     name: 'Art. 19 CN',
+    sourceUrl: constitutionUrl,
     scope: 'Constitución Nacional',
     detail: 'Principio de reserva y derecho penal de acto: se juzgan conductas, no personalidades ni condiciones de vida.',
   },
   {
     id: 'cn43',
     name: 'Art. 43 CN',
+    sourceUrl: constitutionUrl,
     scope: 'Constitución Nacional',
     detail: 'Hábeas data: conocer, rectificar y suprimir datos personales falsos o discriminatorios.',
   },
   {
     id: 'cn75',
     name: 'Art. 75 inc. 22 CN',
+    sourceUrl: constitutionUrl,
     scope: 'Constitución Nacional',
     detail: 'Jerarquía constitucional de los tratados de derechos humanos, incluida la Convención Americana (CADH).',
   },
   {
     id: 'ley25326',
     name: 'Ley 25.326',
+    sourceUrl: 'https://www.argentina.gob.ar/normativa/nacional/ley-25326-64790/texto',
     scope: 'Protección de los Datos Personales',
     detail: 'Calidad, exactitud y finalidad de los datos; límites al tratamiento automatizado de información personal.',
   },
   {
     id: 'cppf',
     name: 'CPPF (arts. 220, 221 y 222)',
+    sourceUrl: 'https://www.argentina.gob.ar/normativa/nacional/ley-27063-239340/actualizacion',
     scope: 'Código Procesal Penal Federal',
     detail:
       'Medidas de coerción y peligros procesales (fuga y entorpecimiento). Implementación progresiva: no es aplicable automáticamente a procesos provinciales.',
@@ -204,6 +219,7 @@ export const norms: Norm[] = [
   {
     id: 'ley27785',
     name: 'Ley 27.785',
+    sourceUrl: 'https://www.argentina.gob.ar/normativa/nacional/ley-27785-410382/texto',
     scope: 'Modificación del CPPF',
     detail:
       'Incorporó el art. 222 bis (peligro de reiteración delictiva). Una categoría legal no autoriza a delegar su ponderación en un sistema automatizado.',

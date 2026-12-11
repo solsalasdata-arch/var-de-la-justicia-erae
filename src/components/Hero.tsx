@@ -176,7 +176,7 @@ export default function Hero() {
             </a>
           </div>
           <p className="mt-3 text-sm leading-snug text-slate-400">
-            del puntaje de riesgo de Mateo sale de un registro policial que no es suyo.
+            del puntaje ficticio de Mateo sale de un registro policial que no es suyo.
           </p>
         </div>
 
@@ -207,7 +207,7 @@ export default function Hero() {
             <p className="font-serif text-xl font-semibold uppercase leading-tight tracking-tight text-ink">
               Revisar antes
               <br />
-              <span className="text-slate-500">de decidir</span>
+              <span className="text-slate-300">de decidir</span>
             </p>
             <a
               href="#prologo"
