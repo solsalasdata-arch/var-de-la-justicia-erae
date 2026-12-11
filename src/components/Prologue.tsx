@@ -50,7 +50,7 @@ export default function Prologue() {
         />
 
         <div
-          role="tablist"
+          role="group"
           aria-label="Escenario del prólogo"
           className="mx-auto mb-8 grid max-w-md grid-cols-2 gap-1 rounded-xl border border-slate-800 bg-slate-850/70 p-1 lg:hidden"
         >
@@ -62,8 +62,8 @@ export default function Prologue() {
           ).map(([id, label]) => (
             <button
               key={id}
-              role="tab"
-              aria-selected={side === id}
+              type="button"
+              aria-pressed={side === id}
               aria-controls={`panel-${id}`}
               onClick={() => setSide(id)}
               className={`rounded-lg px-3 py-2 text-sm font-semibold transition ${
@@ -83,7 +83,6 @@ export default function Prologue() {
           {/* CANCHA */}
           <article
             id="panel-cancha"
-            role="tabpanel"
             className={`${side === 'cancha' ? 'block' : 'hidden'} card relative overflow-hidden p-6 sm:p-8 lg:block`}
           >
             <div className="pitch-lines absolute inset-0 -z-10 opacity-60" />
@@ -186,7 +185,6 @@ export default function Prologue() {
           {/* JUZGADO */}
           <article
             id="panel-juzgado"
-            role="tabpanel"
             className={`${side === 'juzgado' ? 'block' : 'hidden'} card relative overflow-hidden p-6 sm:p-8 lg:block`}
           >
             <header className="mb-6 flex items-center justify-between gap-4">

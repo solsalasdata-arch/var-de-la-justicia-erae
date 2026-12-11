@@ -56,8 +56,8 @@ export const technicalGaps = [
 ]
 
 export const prosecutionGrounds = [
-  { label: 'Puntaje algorítmico 0,89 “refuerza” el peligro procesal', algorithmic: true, weight: 72 },
-  { label: 'Gravedad abstracta del hecho investigado', algorithmic: false, weight: 6 },
+  { label: 'Puntaje algorítmico 0,89 “refuerza” el peligro procesal', algorithmic: true },
+  { label: 'Gravedad abstracta del hecho investigado', algorithmic: false },
 ]
 
 export const defenseFacts = [

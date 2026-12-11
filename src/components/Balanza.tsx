@@ -125,7 +125,7 @@ export default function Balanza() {
           <div className="frost flex flex-col rounded-3xl p-5 sm:p-6">
             <div className="flex items-end justify-between gap-4">
               <div>
-                <p className="text-sm font-semibold text-slate-300">Puntaje que llega al juez</p>
+                <p className="text-sm font-semibold text-slate-300">Puntaje simulado que llega al juez</p>
                 <p className="font-mono text-6xl font-bold leading-none tabular-nums text-ink" aria-live="polite">
                   {fmt(score)}
                 </p>
@@ -194,7 +194,7 @@ export default function Balanza() {
             <p className="mt-5 border-t border-slate-700 pt-4 text-sm leading-relaxed text-slate-300" aria-live="polite">
               {message(active)}
             </p>
-            <p className="mt-auto pt-3 text-[11px] text-slate-500">La inclinación de la balanza es ilustrativa.</p>
+            <p className="mt-auto pt-3 text-[11px] text-slate-400">La inclinación de la balanza es ilustrativa.</p>
           </div>
         </div>
       </div>

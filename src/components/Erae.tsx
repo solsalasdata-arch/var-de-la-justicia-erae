@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useRef, useState } from 'react'
 import { BookOpen, CheckCircle2, ChevronDown, Circle, Gavel, RotateCcw } from 'lucide-react'
 import SectionHeader from './SectionHeader'
 import Chapter from './Chapter'
@@ -14,8 +14,13 @@ export default function Erae() {
   const [checked, setChecked] = useState<Record<string, boolean>>({})
   const [openPillar, setOpenPillar] = useState<string | null>(null)
   const [caseId, setCaseId] = useState(precedents[0].id)
+  const reviewHeading = useRef<HTMLHeadingElement>(null)
 
   const toggle = (key: string) => setChecked((c) => ({ ...c, [key]: !c[key] }))
+  const resetChecklist = () => {
+    reviewHeading.current?.focus()
+    setChecked({})
+  }
   const pillarDone = (id: string, n: number) =>
     Array.from({ length: n }, (_, i) => checked[`${id}-${i}`]).filter(Boolean).length
 
@@ -115,7 +120,7 @@ export default function Erae() {
           aria-live="polite"
         >
           <div>
-            <p className="font-tv text-lg font-bold uppercase tracking-wide text-slate-300">Estado de la revisión</p>
+            <h3 ref={reviewHeading} tabIndex={-1} className="font-tv text-lg font-bold uppercase tracking-wide text-slate-300">Estado de la revisión</h3>
             <p className={`font-semibold ${complete ? 'text-pitch-deep' : 'text-ink'}`}>
               {complete
                 ? 'Revisabilidad efectiva: el resultado puede valorarse como un elemento sometido a control.'
@@ -126,7 +131,7 @@ export default function Erae() {
             {doneChecks > 0 && (
               <button
                 type="button"
-                onClick={() => setChecked({})}
+                onClick={resetChecklist}
                 className="inline-flex min-h-[40px] items-center gap-1.5 rounded-md px-3 py-2 text-xs text-slate-300 hover:bg-slate-800 hover:text-ink"
               >
                 <RotateCcw className="h-3.5 w-3.5" aria-hidden /> Reiniciar
@@ -156,7 +161,7 @@ export default function Erae() {
 
         <figure className="mt-12 overflow-hidden rounded-xl shadow-[0_12px_32px_rgba(0,0,0,0.12)]">
           <figcaption className="font-tv flex items-center gap-2 bg-pitch px-5 py-2 text-lg font-extrabold uppercase tracking-wide text-ink">
-            <BookOpen className="h-5 w-5" aria-hidden /> Propuesta normativa
+            <BookOpen className="h-5 w-5" aria-hidden /> Propuesta normativa de la monografía
           </figcaption>
           <blockquote className="bg-white px-5 py-6 font-serif text-lg leading-relaxed text-ink sm:px-8 sm:text-xl">
             <p className="max-w-[60ch]">
@@ -171,27 +176,24 @@ export default function Erae() {
         <div className="mt-12 space-y-4">
           <Chapter title="Jurisprudencia comparada" meta={`${precedents.length} fallos · EE. UU., Canadá, Alemania, Reino Unido, Europa y Corte IDH`}>
             <div className="grid gap-5 lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)]">
-              <ul className="space-y-2" role="listbox" aria-label="Precedentes">
+              <fieldset className="space-y-2">
+                <legend className="sr-only">Precedentes</legend>
                 {precedents.map((p) => (
-                  <li key={p.id}>
-                    <button
-                      type="button"
-                      role="option"
-                      aria-selected={p.id === caseId}
-                      onClick={() => setCaseId(p.id)}
-                      className={`flex w-full items-center justify-between gap-3 rounded-lg border px-4 py-3 text-left transition-colors ${
-                        p.id === caseId ? 'border-pitch bg-pitch/10' : 'border-slate-800 hover:border-slate-600'
-                      }`}
-                    >
-                      <span>
-                        <span className="block font-serif text-base font-semibold italic text-ink">{p.name}</span>
-                        <span className="block text-xs text-slate-400">{p.court}</span>
-                      </span>
-                      <span className="font-mono shrink-0 rounded-sm bg-var px-2 py-0.5 text-xs font-bold text-ink">{p.year}</span>
-                    </button>
-                  </li>
+                  <label
+                    key={p.id}
+                    className={`relative flex w-full cursor-pointer items-center justify-between gap-3 rounded-lg border px-4 py-3 text-left transition-colors focus-within:outline focus-within:outline-2 focus-within:outline-offset-2 focus-within:outline-ink ${
+                      p.id === caseId ? 'border-pitch bg-pitch/10' : 'border-slate-800 hover:border-slate-600'
+                    }`}
+                  >
+                    <input className="sr-only" type="radio" name="precedente" checked={p.id === caseId} onChange={() => setCaseId(p.id)} />
+                    <span>
+                      <span className="block font-serif text-base font-semibold italic text-ink">{p.name}</span>
+                      <span className="block text-xs text-slate-400">{p.court}</span>
+                    </span>
+                    <span className="font-mono shrink-0 rounded-sm bg-var px-2 py-0.5 text-xs font-bold text-ink">{p.year}</span>
+                  </label>
                 ))}
-              </ul>
+              </fieldset>
 
               <article key={selected.id} className="tv-rise h-fit rounded-lg bg-night/60 p-5 sm:p-6">
                 <h4 className="font-serif text-3xl font-semibold italic text-ink">{selected.name}</h4>
@@ -200,6 +202,11 @@ export default function Erae() {
                   {selected.court} · <span className="font-mono text-slate-300">{selected.citation}</span>
                 </p>
                 <p className="mt-5 leading-relaxed text-slate-200">{selected.summary}</p>
+                {selected.sourceUrl && (
+                  <a href={selected.sourceUrl} className="mt-3 inline-block text-sm font-semibold text-pitch-deep underline underline-offset-4">
+                    Fuente oficial: {selected.name}
+                  </a>
+                )}
                 <div className="mt-5 border-t border-slate-800 pt-4">
                   <p className="mb-1 flex items-center gap-2 text-sm font-semibold text-pitch-deep">
                     <Gavel className="h-4 w-4" aria-hidden /> Aporte al ERAE
@@ -217,6 +224,9 @@ export default function Erae() {
                   <p className="font-tv text-base font-bold uppercase tracking-wide text-var-soft">{n.scope}</p>
                   <h4 className="mt-1 font-serif text-xl font-semibold text-ink">{n.name}</h4>
                   <p className="mt-2 text-sm leading-relaxed text-slate-300">{n.detail}</p>
+                  <a href={n.sourceUrl} className="mt-2 inline-block text-sm font-semibold text-pitch-deep underline underline-offset-4">
+                    Texto oficial: {n.name}
+                  </a>
                 </article>
               ))}
             </div>
