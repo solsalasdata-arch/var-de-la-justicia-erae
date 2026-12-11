@@ -1,4 +1,4 @@
-import { useEffect, useState, type ReactNode } from 'react'
+import { useEffect, useLayoutEffect, useRef, useState, type ReactNode } from 'react'
 import {
   AlertOctagon,
   CheckCircle2,
@@ -52,6 +52,8 @@ export default function CaseRelato() {
   const [mode, setMode] = useState<'ready' | 'playing' | 'paused'>('ready')
   const [subtracted, setSubtracted] = useState(false)
   const [fullRes, setFullRes] = useState(false)
+  const primaryControl = useRef<HTMLButtonElement>(null)
+  const focusReplay = useRef(false)
   const finished = shown >= plays.length
   const playing = mode === 'playing' && !finished
   const reached = (id: string) => shown > indexOf(id)
@@ -62,11 +64,18 @@ export default function CaseRelato() {
     return () => clearTimeout(t)
   }, [playing, shown])
 
+  useLayoutEffect(() => {
+    if (!finished || !focusReplay.current) return
+    focusReplay.current = false
+    primaryControl.current?.focus({ preventScroll: true })
+  }, [finished])
+
   const next = () => {
     setMode('paused')
     setShown((s) => Math.min(s + 1, plays.length))
   }
   const all = () => {
+    focusReplay.current = true
     setMode('paused')
     setShown(plays.length)
   }
@@ -332,6 +341,7 @@ export default function CaseRelato() {
 
         <div role="group" aria-label="Controles del relato" className="sticky top-[72px] z-30 mb-6 flex flex-wrap gap-1 rounded-xl border border-slate-700 bg-paper p-2">
           <button
+            ref={primaryControl}
             type="button"
             onClick={() => finished ? reset() : setMode(playing ? 'paused' : 'playing')}
             className="inline-flex min-h-[44px] items-center gap-2 rounded-lg bg-ink px-3 text-sm font-semibold text-white hover:bg-slate-200"

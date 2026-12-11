@@ -46,8 +46,11 @@ describe('Relato de Mateo', () => {
 
   it('ver todo no cambia el interruptor y repetir vuelve al inicio en pausa', () => {
     render(<CaseRelato />)
+    const showAll = controls().getByRole('button', { name: 'Ver todo' })
+    showAll.focus()
     press('Ver todo')
     expect(plays()).toHaveLength(8)
+    expect(document.activeElement).toBe(controls().getByRole('button', { name: 'Repetir el partido' }))
     expect(screen.getByRole('switch').getAttribute('aria-checked')).toBe('false')
     press('Repetir el partido')
     tick(20_000)
