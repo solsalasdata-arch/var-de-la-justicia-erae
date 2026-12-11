@@ -56,3 +56,18 @@ test('persiste modo docente y cambia entre versiones con la sección actual', as
   await expect(teaching).toHaveAttribute('aria-pressed', 'false')
   await expect(page.getByRole('heading', { name: 'Una estadística puede convertirse en una celda' })).toBeVisible()
 })
+
+test('cambia de idioma en la sección visible aunque el fragmento no haya cambiado', async ({ page }) => {
+  await page.setViewportSize({ width: 1440, height: 900 })
+  await page.emulateMedia({ reducedMotion: 'reduce' })
+  await page.goto('/#caso')
+  await expect(page.getByRole('heading', { name: 'Una estadística puede convertirse en una celda' })).toBeInViewport()
+  await page.locator('#erae').evaluate((section) => section.scrollIntoView())
+  await expect(page).toHaveURL(/#caso$/)
+
+  const switcher = page.getByRole('link', { name: 'EN — English' })
+  await expect(switcher).toHaveAttribute('href', '/en/#erae')
+  await switcher.press('Enter')
+  await expect(page).toHaveURL(/\/en\/#erae$/)
+  await expect(page.getByRole('heading', { name: /Effective Algorithmic Reviewability Standard/ })).toBeInViewport()
+})

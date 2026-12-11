@@ -18,39 +18,31 @@ export default function Navbar({ toggleTeacher }: { toggleTeacher: () => void })
   const locale = useLocale()
   const teacher = useTeacherMode()
   const [open, setOpen] = useState(false)
-  const [hash, setHash] = useState(() => window.location.hash)
-  const [active, setActive] = useState('inicio')
+  const [active, setActive] = useState<string | null>(null)
   const [scrolled, setScrolled] = useState(false)
   const [progress, setProgress] = useState(0)
+  const languageHash = active === 'inicio' ? '' : active ? `#${active}` : window.location.hash
 
   useEffect(() => {
+    const sections = links.map(({ id }) => document.getElementById(id))
     const onScroll = () => {
       setScrolled(window.scrollY > 24)
       const max = document.documentElement.scrollHeight - window.innerHeight
       setProgress(max > 0 ? Math.min(1, window.scrollY / max) : 0)
+      const midpoint = window.innerHeight / 2
+      const section = sections.find((element) => {
+        const bounds = element?.getBoundingClientRect()
+        return bounds && bounds.top <= midpoint && bounds.bottom > midpoint
+      })
+      if (section) setActive(section.id)
     }
     onScroll()
     window.addEventListener('scroll', onScroll, { passive: true })
-    const onHash = () => setHash(window.location.hash)
-    window.addEventListener('hashchange', onHash)
-
-    const observer = new IntersectionObserver(
-      (entries) => {
-        entries.forEach((entry) => {
-          if (entry.isIntersecting) setActive(entry.target.id)
-        })
-      },
-      { rootMargin: '-45% 0px -50% 0px' },
-    )
-    links.forEach(({ id }) => {
-      const el = document.getElementById(id)
-      if (el) observer.observe(el)
-    })
+    window.addEventListener('resize', onScroll)
 
     return () => {
       window.removeEventListener('scroll', onScroll)
-      window.removeEventListener('hashchange', onHash)
-      observer.disconnect()
+      window.removeEventListener('resize', onScroll)
     }
   }, [])
 
@@ -96,7 +88,7 @@ export default function Navbar({ toggleTeacher }: { toggleTeacher: () => void })
             <GraduationCap className="hidden h-5 w-5 sm:block" aria-hidden />
             {t('Modo docente')}
           </button>
-          <a href={`${locale === 'en' ? '/' : '/en/'}${hash}`} lang={locale === 'en' ? 'es' : 'en'} hrefLang={locale === 'en' ? 'es' : 'en'} aria-label={locale === 'en' ? 'ES — Español' : 'EN — English'} className="grid min-h-[44px] min-w-[44px] place-items-center rounded-lg font-mono text-sm font-semibold text-ink hover:bg-paper">
+          <a href={`${locale === 'en' ? '/' : '/en/'}${languageHash}`} lang={locale === 'en' ? 'es' : 'en'} hrefLang={locale === 'en' ? 'es' : 'en'} aria-label={locale === 'en' ? 'ES — Español' : 'EN — English'} className="grid min-h-[44px] min-w-[44px] place-items-center rounded-lg font-mono text-sm font-semibold text-ink hover:bg-paper">
             {locale === 'en' ? 'ES' : 'EN'}
           </a>
           <button
