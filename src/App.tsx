@@ -5,11 +5,13 @@ import Prologue from './components/Prologue'
 import CaseRelato from './components/CaseRelato'
 import Balanza from './components/Balanza'
 import Erae from './components/Erae'
+import Assessment from './components/Assessment'
 import Authors from './components/Authors'
 import Footer from './components/Footer'
 import Glossary from './components/Glossary'
 import { useTranslation } from './i18n'
 import { readTeacherMode, TeacherContext, teacherKey } from './teacher'
+import { readChecklist, reviewAnchor } from './data/erae-share'
 
 function keepFocusVisible({ target }: FocusEvent) {
   if (!(target instanceof HTMLElement) || !target.matches(':focus-visible') || target.closest(':popover-open')) return
@@ -46,7 +48,8 @@ export default function App() {
     return () => document.documentElement.removeAttribute('data-teacher')
   }, [teacherMode])
   useLayoutEffect(() => {
-    const id = window.location.hash.slice(1)
+    const hash = window.location.hash
+    const id = readChecklist(hash) !== null ? reviewAnchor : hash.slice(1)
     if (id) document.getElementById(id)?.scrollIntoView({ behavior: 'instant' })
   }, [])
 
@@ -62,6 +65,7 @@ export default function App() {
         <CaseRelato />
         <Balanza />
         <Erae />
+        <Assessment />
         <Glossary />
         <Authors />
       </main>

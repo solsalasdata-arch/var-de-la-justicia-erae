@@ -34,6 +34,9 @@ El proyecto cruza **Derecho Penal** e **Inteligencia Artificial / Ciencia de Dat
 - **Modo docente:** el control de navegación agranda la tipografía, reduce el movimiento y muestra sugerencias de debate y actividades. La preferencia se guarda en el navegador.
 - **Idiomas:** español en `/`, inglés en `/en/` y portugués en `/pt/`, con metadatos propios. Los enlaces de idioma conservan la sección que se está leyendo. Las citas y los nombres de las fuentes oficiales se conservan en su idioma original. El [reglamento del concurso](https://congresoia.fam.org.ar/ponencias) admite trabajos en esos tres idiomas.
 - **Tema claro y oscuro:** el sitio sigue la preferencia del sistema hasta que se elige un tema en la navegación. La elección se guarda en el navegador y la ficha se imprime en claro.
+- **Uso sin conexión:** abrí el sitio con conexión antes de la clase y dejá que termine de preparar los archivos. Después podés usar ES, EN y PT sin red. Si tu navegador ofrece instalar la aplicación, podés hacerlo desde su menú; si no, el sitio funciona normalmente. Los enlaces a fuentes externas requieren conexión.
+- **Autoevaluación:** seis preguntas sobre el caso ficticio, la prueba de sustracción y el ERAE, con explicaciones y una actividad opcional en modo docente. Las respuestas no se guardan ni se envían.
+- **Compartir una revisión:** «Copiar enlace» incluye solo las marcas del checklist ERAE en el fragmento de la URL. Quien abre el enlace recibe una copia de esas marcas; no se sincronizan entre lectores ni se envían a un servidor.
 
 ## Stack
 

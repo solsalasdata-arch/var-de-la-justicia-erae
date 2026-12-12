@@ -19,3 +19,9 @@ async function renderApp() {
 }
 
 void renderApp()
+
+if (import.meta.env.PROD && 'serviceWorker' in navigator) {
+  window.addEventListener('load', () => {
+    void navigator.serviceWorker.register('/offline.js').catch(() => {})
+  }, { once: true })
+}

@@ -10,6 +10,7 @@ const links = [
   { id: 'caso', label: 'Caso Mateo' },
   { id: 'balanza', label: 'Balanza 3D' },
   { id: 'erae', label: 'Estándar ERAE' },
+  { id: 'autoevaluacion', label: 'Autoevaluación' },
   { id: 'glosario', label: 'Glosario' },
   { id: 'autoras', label: 'Autoría' },
 ]
@@ -67,21 +68,21 @@ export default function Navbar({ toggleTeacher }: { toggleTeacher: () => void })
         scrolled || open ? 'border-b border-white/70 bg-mist/75 backdrop-blur-xl' : 'bg-transparent'
       }`}
     >
-      <div className="mx-auto flex h-[72px] max-w-6xl items-center justify-between gap-1 px-2 sm:gap-2 sm:px-5">
+      <div className="mx-auto flex h-[72px] max-w-7xl items-center justify-between gap-1 px-2 sm:gap-2 sm:px-5">
         <a href="#inicio" aria-label={t('El VAR de la Justicia')} className="flex shrink-0 items-center gap-2.5 text-ink" onClick={() => setOpen(false)}>
           <span className="grid h-8 w-8 place-items-center rounded-lg bg-on-accent text-pitch">
             <MonitorPlay className="h-4 w-4" aria-hidden />
           </span>
-          <span className="hidden font-serif text-base font-semibold tracking-tight sm:inline">{t('El VAR de la Justicia')}</span>
+          <span className={`hidden font-serif text-base font-semibold tracking-tight sm:inline ${teacher ? 'xl:hidden 2xl:inline' : ''}`}>{t('El VAR de la Justicia')}</span>
         </a>
 
-        <ul className="hidden items-center gap-0.5 rounded-full border border-white/80 bg-white/45 p-1 backdrop-blur-xl xl:flex">
+        <ul className="hidden items-center rounded-full border border-white/80 bg-white/45 p-1 backdrop-blur-xl xl:flex">
           {links.map(({ id, label }) => (
             <li key={id}>
               <a
                 href={`#${id}`}
                 aria-current={active === id ? 'true' : undefined}
-                className={`whitespace-nowrap rounded-full px-2.5 py-1.5 text-sm font-medium transition-colors ${
+                className={`whitespace-nowrap rounded-full px-2 py-1.5 text-sm font-medium transition-colors ${
                   active === id ? 'bg-white text-ink shadow-sm' : 'text-slate-400 hover:text-ink'
                 }`}
               >
