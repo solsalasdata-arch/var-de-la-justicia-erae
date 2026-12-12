@@ -46,6 +46,13 @@ test('publica metadatos ingleses y alternativos recíprocos sin JavaScript', asy
     await page.goto(path)
     await expect(page.locator('link[hreflang="es"]')).toHaveAttribute('href', es)
     await expect(page.locator('link[hreflang="en"]')).toHaveAttribute('href', en)
+    await expect(page.locator('link[hreflang="x-default"]')).toHaveAttribute('href', es)
+    const schema = JSON.parse(await page.locator('script[type="application/ld+json"]').textContent())
+    expect(schema).toMatchObject({ '@context': 'https://schema.org', '@type': 'WebPage', url: path === '/' ? es : en })
+    expect((await page.title()).length).toBeLessThanOrEqual(60)
+    const description = await page.locator('meta[name="description"]').getAttribute('content')
+    expect(description.length).toBeGreaterThanOrEqual(120)
+    expect(description.length).toBeLessThanOrEqual(160)
   }
   await expect(page.locator('html')).toHaveAttribute('lang', 'en')
   await expect(page).toHaveTitle('El VAR de la Justicia · AI and criminal justice')
@@ -63,4 +70,13 @@ test('publica metadatos ingleses y alternativos recíprocos sin JavaScript', asy
   const png = await res.body()
   expect([png.readUInt32BE(16), png.readUInt32BE(20)]).toEqual([1200, 630])
   expect(await (await request.get('/sitemap.xml')).text()).toContain(`<loc>${en}</loc>`)
+  const sitemap = await (await request.get('/sitemap.xml')).text()
+  expect(sitemap).toContain('xmlns:xhtml="http://www.w3.org/1999/xhtml"')
+  const entries = [...sitemap.matchAll(/<url>([\s\S]*?)<\/url>/g)]
+  expect(entries).toHaveLength(2)
+  for (const entry of entries) {
+    for (const [language, href] of [['es', es], ['en', en], ['x-default', es]]) {
+      expect(entry[1]).toContain(`<xhtml:link rel="alternate" hreflang="${language}" href="${href}" />`)
+    }
+  }
 })
