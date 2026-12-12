@@ -284,7 +284,7 @@ export default function Erae() {
             </div>
           </Chapter>
 
-          <Chapter title={t("Normativa argentina")} meta="Constitución Nacional, Ley 25.326, CPPF y Ley 27.785">
+          <Chapter title={t("Normativa argentina")} meta={t("Constitución Nacional, Ley 25.326, CPPF y Ley 27.785")}>
             <div className="grid gap-x-6 gap-y-5 sm:grid-cols-2 lg:grid-cols-3">
               {norms.map((n) => (
                 <article key={n.id} className="border-t-2 border-slate-700 pt-3">

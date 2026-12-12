@@ -250,6 +250,7 @@ const messages = {
   "Fuente oficial:": "Official source:",
   "Aporte al ERAE": "Relevance to ERAE",
   "Normativa argentina": "Argentine law",
+  "Constitución Nacional, Ley 25.326, CPPF y Ley 27.785": "Constitución Nacional, Ley 25.326, CPPF and Ley 27.785",
   "Modificación del CPPF": "Amendment to the CPPF (Federal Code of Criminal Procedure)",
   "Texto oficial:": "Official text:",
   "El VAR de la Justicia · ERAE": "Justice VAR · ERAE",
