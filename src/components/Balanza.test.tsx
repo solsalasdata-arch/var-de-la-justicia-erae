@@ -22,3 +22,15 @@ it('deja revisar el desglose y sustraer el puntaje sin WebGL', () => {
   fireEvent.click(screen.getByRole('button', { name: 'Puntaje completo' }))
   expect(score('0,89')).toBeTruthy()
 })
+
+it('permite quitar y volver a incluir una variable individual sin WebGL', () => {
+  render(<Balanza />)
+  const factor = screen.getByRole('button', { name: /Código postal \/ territorio/ })
+  const scale = screen.getByRole('img', { name: /Balanza de la justicia/ })
+  fireEvent.click(factor)
+  expect(factor.getAttribute('aria-pressed')).toBe('false')
+  expect(scale.getAttribute('aria-label')).toContain('0,67')
+  fireEvent.click(factor)
+  expect(factor.getAttribute('aria-pressed')).toBe('true')
+  expect(scale.getAttribute('aria-label')).toContain('0,89')
+})

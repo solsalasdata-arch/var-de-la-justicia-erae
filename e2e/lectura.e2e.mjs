@@ -65,6 +65,9 @@ test.describe('WebGL', () => {
     await expect(page.getByRole('button', { name: 'Ver pelota en 3D' })).toBeVisible()
     await expect(page.locator('canvas')).toHaveCount(0)
     expect(loaded.some((url) => /\/BallScene-|\/SceneLifecycle-/.test(url))).toBe(false)
+    await page.evaluate(() => document.fonts.ready)
+    const figure = page.locator('#inicio figure').filter({ has: page.locator('img') })
+    const initialHeight = (await figure.boundingBox()).height
     await page.getByRole('button', { name: 'Ver pelota en 3D' }).click()
     const ballReady = page.getByRole('status').filter({ hasText: 'Pelota 3D lista.' })
     const ballFallback = page.getByRole('status').filter({ hasText: 'Se muestra la imagen estática.' })
@@ -72,6 +75,7 @@ test.describe('WebGL', () => {
     await expect(ballState).toBeAttached({ timeout: sceneReadyTimeout })
     expect(await ballState.textContent(), 'SwiftShader debe renderizar la pelota antes de simular la pérdida del contexto').toBe('Pelota 3D lista.')
     await expect(page.getByRole('button', { name: 'Volver a la imagen' })).toBeVisible()
+    expect((await figure.boundingBox()).height).toBeCloseTo(initialHeight)
     await page.getByRole('button', { name: 'Girar pelota a la derecha' }).press('Enter')
     await expect(page.locator('#inicio output')).toHaveText('Ángulo: 90°')
     await page.locator('#inicio canvas').dispatchEvent('webglcontextlost')

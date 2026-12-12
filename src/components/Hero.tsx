@@ -30,43 +30,47 @@ function Ball3D() {
     }
   }
   return (
-    <div ref={ref} className="relative">
-      <img
-        src={`${base}balon-bronce.svg`}
-        alt=""
-        width={500}
-        height={560}
-        className={`relative h-auto w-full drop-shadow-[0_30px_40px_rgba(17,18,20,0.25)] transition-opacity duration-500 ${ready ? 'opacity-0' : 'opacity-100'}`}
-      />
-      {(scene === 'loading' || ready) && (
-        <div className={`absolute inset-0 touch-pan-y transition-opacity duration-700 ${ready ? 'opacity-100' : 'opacity-0'}`}>
-          <SceneBoundary fallback={null} onFailure={onFailure}>
-            <Suspense fallback={null}>
-              <BallScene active={inView} reduced={reduced} angle={angle} onReady={onReady} onFailure={onFailure} />
-            </Suspense>
-          </SceneBoundary>
-        </div>
-      )}
-      {ready && (
-        <p className="pointer-events-none absolute bottom-[16%] left-1/2 -translate-x-1/2 whitespace-nowrap rounded-full bg-white px-3 py-1 text-[11px] text-ink">
-          {t("Arrastrá para revisar la jugada")}
-        </p>
-      )}
-      <button
-        type="button"
-        onClick={loadScene}
-        aria-disabled={scene === 'loading' || scene === 'failed'}
-        className="absolute bottom-[5%] left-1/2 z-10 flex min-h-11 -translate-x-1/2 items-center gap-1.5 whitespace-nowrap rounded-full bg-white px-3 py-1 text-xs font-semibold text-ink"
-      >
-        <Move3d className="h-3.5 w-3.5" aria-hidden />
-        {ready ? t("Volver a la imagen") : scene === 'loading' ? t("Cargando pelota 3D…") : scene === 'failed' ? t("Pelota 3D no disponible") : t("Ver pelota en 3D")}
-      </button>
-      <span role="status" className="sr-only">{ready ? t("Pelota 3D lista.") : scene === 'failed' ? t("Se muestra la imagen estática.") : ''}</span>
-      {ready && (
-        <RotationControls left="Girar pelota a la izquierda" right="Girar pelota a la derecha" angle={angle}
-          onRotate={(direction) => setAngle((current) => (current + direction * 90) % 360)} />
-      )}
-    </div>
+    <>
+      <div ref={ref} className="relative aspect-[500/560]">
+        <img
+          src={`${base}balon-bronce.svg`}
+          alt=""
+          width={500}
+          height={560}
+          className={`relative h-auto w-full drop-shadow-[0_30px_40px_rgba(17,18,20,0.25)] transition-opacity duration-500 ${ready ? 'opacity-0' : 'opacity-100'}`}
+        />
+        {(scene === 'loading' || ready) && (
+          <div className={`absolute inset-0 touch-pan-y transition-opacity duration-700 ${ready ? 'opacity-100' : 'opacity-0'}`}>
+            <SceneBoundary fallback={null} onFailure={onFailure}>
+              <Suspense fallback={null}>
+                <BallScene active={inView} reduced={reduced} angle={angle} onReady={onReady} onFailure={onFailure} />
+              </Suspense>
+            </SceneBoundary>
+          </div>
+        )}
+        {ready && (
+          <p className="pointer-events-none absolute bottom-[16%] left-1/2 -translate-x-1/2 whitespace-nowrap rounded-full bg-white px-3 py-1 text-[11px] text-ink">
+            {t("Arrastrá para revisar la jugada")}
+          </p>
+        )}
+        <button
+          type="button"
+          onClick={loadScene}
+          aria-disabled={scene === 'loading' || scene === 'failed'}
+          className="absolute bottom-[5%] left-1/2 z-10 flex min-h-11 -translate-x-1/2 items-center gap-1.5 whitespace-nowrap rounded-full bg-white px-3 py-1 text-xs font-semibold text-ink"
+        >
+          <Move3d className="h-3.5 w-3.5" aria-hidden />
+          {ready ? t("Volver a la imagen") : scene === 'loading' ? t("Cargando pelota 3D…") : scene === 'failed' ? t("Pelota 3D no disponible") : t("Ver pelota en 3D")}
+        </button>
+        <span role="status" className="sr-only">{ready ? t("Pelota 3D lista.") : scene === 'failed' ? t("Se muestra la imagen estática.") : ''}</span>
+      </div>
+      <div className="min-h-11">
+        {ready && (
+          <RotationControls left="Girar pelota a la izquierda" right="Girar pelota a la derecha" angle={angle}
+            onRotate={(direction) => setAngle((current) => (current + direction * 90) % 360)} />
+        )}
+      </div>
+    </>
   )
 }
 
