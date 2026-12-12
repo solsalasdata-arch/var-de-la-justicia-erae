@@ -1,5 +1,19 @@
 import { expect, test } from '@playwright/test'
 
+test('keeps edited marks when returning to a shared review with Back', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' })
+  await page.goto('/#revision-erae?checks=v1.100000000000000')
+  await page.getByRole('button', { name: 'Auditar con checklist' }).first().click()
+  const criterion = page.getByRole('checkbox', { name: 'Identificación de la herramienta y su finalidad' })
+  await expect(criterion).toBeChecked()
+  await criterion.uncheck()
+  await page.getByRole('link', { name: 'Caso Mateo', exact: true }).first().click()
+  await expect(page).toHaveURL(/#caso$/)
+  await page.goBack()
+  await expect(page.locator('#revision-erae')).toBeInViewport()
+  await expect(criterion).not.toBeChecked()
+})
+
 test('copies and restores an ERAE snapshot across languages', async ({ page, context }) => {
   await context.grantPermissions(['clipboard-read', 'clipboard-write'])
   await page.goto('/')

@@ -32,9 +32,13 @@ export default function Erae() {
   }, [step])
 
   useEffect(() => {
+    const consumeHash = () => window.history.replaceState(window.history.state, '', `#${reviewAnchor}`)
+    if (readChecklist(window.location.hash) !== null) consumeHash()
+
     const restore = () => {
       const snapshot = readChecklist(window.location.hash)
       if (snapshot === null) return
+      consumeHash()
       setChecked(snapshot)
       setShare(null)
       document.getElementById(reviewAnchor)?.scrollIntoView({ behavior: 'instant' })
