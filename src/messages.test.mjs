@@ -4,12 +4,14 @@ import ts from 'typescript'
 import { expect, test } from 'vitest'
 import { defenseFacts, mateoProfile, prosecutionGrounds, scoreFactors, technicalGaps } from './data/caso'
 import { norms, pillars, precedents } from './data/erae'
+import { questions } from './data/assessment'
 import en from './messages.en'
 import pt from './messages.pt'
 
 test.each([['en', en], ['pt', pt]])('the %s catalog covers Spanish source keys without orphan keys or changed placeholders', (_, messages) => {
   const literals = new Set()
   const required = new Set([
+    ...questions.flatMap(({ prompt, options, feedback }) => [prompt, ...options, feedback]),
     ...defenseFacts,
     ...mateoProfile.flatMap(({ k, v }) => [k, v]),
     ...technicalGaps.flatMap(({ k, v }) => [k, v]),

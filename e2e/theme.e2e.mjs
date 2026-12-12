@@ -1,5 +1,7 @@
 import { expect, test } from '@playwright/test'
 
+test.use({ serviceWorkers: 'block' })
+
 test('the built theme CSS avoids modern-only color functions', async ({ page }) => {
   await page.goto('/')
   const stylesheets = await page.locator('link[rel="stylesheet"]').evaluateAll((links) => links.map((link) => link.href))

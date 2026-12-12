@@ -28,6 +28,11 @@ const prompts = {
     en: ['What would each dimension of ERAE verify, and who could do it?', 'Complete a review sheet in groups. For every criterion you mark, identify the information that supports it. Compare what remains unverified.'],
     pt: ["O que cada dimensão do ERAE verificaria e quem poderia fazer isso?","Preencham uma ficha em grupos. Para cada critério marcado, indiquem o dado que o sustenta. Comparem os pontos ainda não verificados."],
   },
+  autoevaluacion: {
+    es: ['¿Qué parte de la revisión usaron para justificar cada respuesta?', 'Comparen sus respuestas en parejas y señalen el pasaje del caso o del ERAE que las sustenta.'],
+    en: ['Which part of the review did you use to justify each answer?', 'Compare answers in pairs and point to the passage in the case or ERAE that supports them.'],
+    pt: ['Que parte da revisão vocês usaram para justificar cada resposta?', 'Comparem as respostas em duplas e indiquem a passagem do caso ou do ERAE que as sustenta.'],
+  },
   glosario: {
     es: ['¿Qué diferencia hay entre un dato erróneo y una variable proxy?', 'Elijan dos términos y expliquen cómo aparecen en el caso de Mateo, sin leer la definición en voz alta.'],
     en: ['What is the difference between an incorrect record and a proxy variable?', 'Choose two terms and explain how they appear in Mateo’s case without reading the definitions aloud.'],

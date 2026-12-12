@@ -1,12 +1,13 @@
 import { useTranslation } from '../i18n'
 import TeacherPrompt from './TeacherPrompt'
 import GlossaryTerm from './GlossaryTerm'
-import { useLayoutEffect, useRef, useState } from 'react'
+import { useEffect, useLayoutEffect, useRef, useState } from 'react'
 import { ArrowRight, BookOpen, CheckCircle2, ChevronDown, Circle, Gavel, RotateCcw } from 'lucide-react'
 import SectionHeader from './SectionHeader'
 import Chapter from './Chapter'
 import ReviewSheet from './ReviewSheet'
 import { norms, pillars, precedents } from '../data/erae'
+import { checklistHash, readChecklist, reviewAnchor } from '../data/erae-share'
 
 const tone = {
   pitch: { text: 'text-pitch-deep', border: 'border-pitch', soft: 'border-pitch/50 bg-pitch/10', band: 'bg-pitch text-on-accent', solid: 'bg-pitch' },
@@ -14,9 +15,10 @@ const tone = {
   alert: { text: 'text-alert-soft', border: 'border-alert', soft: 'border-alert/50 bg-alert/10', band: 'bg-alert text-on-alert', solid: 'bg-alert' },
 }
 
-export default function Erae() {
+export default function Erae({ onChecklistFragmentChange }: { onChecklistFragmentChange?: (fragment: string) => void }) {
   const t = useTranslation()
-  const [checked, setChecked] = useState<Record<string, boolean>>({})
+  const [checked, setChecked] = useState(() => readChecklist(window.location.hash) ?? {})
+  const [share, setShare] = useState<'copied' | string | null>(null)
   const [openPillar, setOpenPillar] = useState<string | null>(null)
   const [step, setStep] = useState<number | null>(null)
   const [caseId, setCaseId] = useState(precedents[0].id)
@@ -29,10 +31,40 @@ export default function Erae() {
     if (step !== null) stepHeading.current?.focus()
   }, [step])
 
-  const toggle = (key: string) => setChecked((c) => ({ ...c, [key]: !c[key] }))
+  useEffect(() => {
+    const consumeHash = () => window.history.replaceState(window.history.state, '', `#${reviewAnchor}`)
+    if (readChecklist(window.location.hash) !== null) consumeHash()
+
+    const restore = () => {
+      const snapshot = readChecklist(window.location.hash)
+      if (snapshot === null) return
+      consumeHash()
+      setChecked(snapshot)
+      setShare(null)
+      document.getElementById(reviewAnchor)?.scrollIntoView({ behavior: 'instant' })
+    }
+    window.addEventListener('hashchange', restore)
+    return () => window.removeEventListener('hashchange', restore)
+  }, [])
+
+  const toggle = (key: string) => {
+    setShare(null)
+    setChecked((c) => ({ ...c, [key]: !c[key] }))
+  }
   const resetChecklist = () => {
     reviewHeading.current?.focus()
+    setShare(null)
     setChecked({})
+  }
+  const copyChecklist = async () => {
+    const url = new URL(window.location.href)
+    url.hash = checklistHash(checked)
+    try {
+      await navigator.clipboard.writeText(url.href)
+      setShare('copied')
+    } catch {
+      setShare(url.href)
+    }
   }
   const isChecked = (id: string, i: number) => !!checked[`${id}-${i}`]
   const pillarDone = (id: string, n: number) =>
@@ -42,6 +74,10 @@ export default function Erae() {
   const doneChecks = pillars.reduce((a, p) => a + pillarDone(p.id, p.checks.length), 0)
   const complete = doneChecks === totalChecks
   const selected = precedents.find((p) => p.id === caseId) ?? precedents[0]
+
+  useLayoutEffect(() => {
+    onChecklistFragmentChange?.(doneChecks > 0 ? checklistHash(checked) : '')
+  }, [checked, doneChecks, onChecklistFragmentChange])
 
   return (
     <section id="erae" className="relative border-t border-slate-800 py-24">
@@ -59,7 +95,7 @@ export default function Erae() {
 
         <div className="mb-5 flex flex-wrap items-center justify-between gap-4 rounded-xl border border-slate-700 bg-paper p-5">
           <div className="max-w-xl">
-            <h3 id="revision-erae" tabIndex={-1} className="font-tv text-xl font-bold uppercase tracking-wide text-ink">{t("Mesa de revisión")}</h3>
+            <h3 id={reviewAnchor} tabIndex={-1} className="font-tv text-xl font-bold uppercase tracking-wide text-ink">{t("Mesa de revisión")}</h3>
             <p className="mt-1 text-sm text-slate-300">
               {t("Marcá solo lo que pudiste verificar. Podés recorrer las tres dimensiones paso a paso o a tu ritmo: las marcas se conservan al cambiar de modo.")}
             </p>
@@ -210,6 +246,18 @@ export default function Erae() {
               {doneChecks}/{totalChecks}
             </span>
           </div>
+        </div>
+        <div className="mt-3 flex flex-wrap items-center gap-x-3 gap-y-2">
+          <button type="button" onClick={copyChecklist} className="min-h-[44px] rounded-lg border border-slate-700 px-3 text-sm font-semibold text-ink hover:bg-paper">
+            {t('Copiar enlace')}
+          </button>
+          <span role="status" className="text-sm text-slate-300">{share === 'copied' ? t('Enlace copiado.') : ''}</span>
+          {share && share !== 'copied' && (
+            <label className="flex w-full max-w-xl flex-col gap-1 text-sm">
+              {t('No se pudo copiar automáticamente. Copiá este enlace:')}
+              <input readOnly value={share} onFocus={(event) => event.currentTarget.select()} className="min-h-[44px] rounded-lg border border-slate-700 bg-paper px-3" />
+            </label>
+          )}
         </div>
 
         <ol aria-label={t("Cómo opera el VAR Jurídico")} className="mt-12 grid gap-3 sm:grid-cols-5">
