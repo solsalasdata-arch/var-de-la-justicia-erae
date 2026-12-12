@@ -284,11 +284,11 @@ export default function Erae() {
             </div>
           </Chapter>
 
-          <Chapter title={t("Normativa argentina")} meta="Constitución Nacional, Ley 25.326, CPPF y Ley 27.785">
+          <Chapter title={t("Normativa argentina")} meta={t("Constitución Nacional, Ley 25.326, CPPF y Ley 27.785")}>
             <div className="grid gap-x-6 gap-y-5 sm:grid-cols-2 lg:grid-cols-3">
               {norms.map((n) => (
                 <article key={n.id} className="border-t-2 border-slate-700 pt-3">
-                  <p className="font-tv text-base font-bold uppercase tracking-wide text-var-soft">{n.scope}</p>
+                  <p className="font-tv text-base font-bold uppercase tracking-wide text-var-soft">{n.id === 'ley27785' ? t(n.scope) : n.scope}</p>
                   <h4 className="mt-1 font-serif text-xl font-semibold text-ink">{n.name}</h4>
                   <p className="mt-2 text-sm leading-relaxed text-slate-300">
                     {n.id === 'cn18' ? <><GlossaryTerm term="dueProcess" />{t(', inviolabilidad de la defensa en juicio y principio de inocencia.')}</> : t(n.detail)}

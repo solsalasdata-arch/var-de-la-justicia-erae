@@ -131,7 +131,7 @@ export default function Prologue() {
               <div className="absolute left-3 top-3 flex items-center gap-2 rounded-md bg-black/50 px-2 py-1 font-mono text-[11px] uppercase tracking-wider text-white/80">
                 {step === 2 ? (
                   <>
-                    <Tv className="h-3 w-3 text-var-soft" aria-hidden /> REPLAY · {t(angles[angle])} · 0.25x
+                    <Tv className="h-3 w-3 text-var-soft" aria-hidden /> {t('Repetición')} · {t(angles[angle])} · 0.25x
                   </>
                 ) : step === 3 ? (
                   <>
@@ -223,7 +223,7 @@ export default function Prologue() {
                 ))}
               </div>
               <div className="mt-5 border-t border-slate-800 pt-4 text-center">
-                <p className="animate-blink font-mono text-3xl font-bold text-alert sm:text-4xl">{formatScore(fullScore.total, locale)} {t("/ 1,00")}</p>
+                <p className="font-mono text-3xl font-bold text-alert sm:text-4xl">{formatScore(fullScore.total, locale)} {t("/ 1,00")}</p>
                 <p className="mt-1 font-mono text-sm font-semibold tracking-[0.3em] text-alert-soft">{t("— RIESGO ELEVADO")}</p>
               </div>
             </div>

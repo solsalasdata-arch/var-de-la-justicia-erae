@@ -97,8 +97,10 @@ test('traduce los textos de la monografía sin renombrar las fuentes jurídicas'
   await expect(proposal).toContainText('effective auditability and independent human reasoning.')
   await expect(page.locator('#prologo blockquote')).toHaveText('“A number can express a probability, but it should never be mistaken for a judgment. Artificial intelligence can be an assistant referee. Never the referee.”')
   await expect(page.locator('#autoras').getByText(/Your technical insight into artificial intelligence.*Monograph acknowledgements/)).toBeVisible()
-  await page.getByRole('button', { name: /Argentine law/ }).click()
+  await page.getByRole('button', { name: 'Argentine law Constitución Nacional, Ley 25.326, CPPF and Ley 27.785' }).click()
   await expect(page.getByRole('link', { name: 'Official text: Art. 18 CN' })).toBeVisible()
+  await expect(page.getByText('Amendment to the CPPF (Federal Code of Criminal Procedure)')).toBeVisible()
+  await expect(page.getByRole('link', { name: 'Official text: Ley 27.785' })).toBeVisible()
 })
 
 test('conserva Glosario al cambiar de idioma en una pantalla alta', async ({ page }) => {

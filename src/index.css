@@ -6,14 +6,14 @@
   font-family: Geist;
   src: url('@fontsource-variable/geist/files/geist-latin-wght-normal.woff2') format('woff2');
   font-weight: 100 900;
-  font-display: swap;
+  font-display: optional;
 }
 
 @font-face {
   font-family: 'Geist Mono';
   src: url('@fontsource-variable/geist-mono/files/geist-mono-latin-wght-normal.woff2') format('woff2');
   font-weight: 100 900;
-  font-display: swap;
+  font-display: optional;
 }
 
 @layer base {
@@ -139,21 +139,14 @@
   .tv-rise {
     animation: tv-rise 480ms cubic-bezier(0.23, 1, 0.32, 1) both;
   }
-  .tv-slam {
-    animation: tv-slam 320ms cubic-bezier(0.23, 1, 0.32, 1) both;
-  }
   .tv-pulse {
     animation: tv-pulse 1.2s ease-in-out infinite;
   }
 }
 
 @keyframes tv-rise {
-  from { opacity: 0; transform: translateY(14px); }
-  to { opacity: 1; transform: translateY(0); }
-}
-@keyframes tv-slam {
-  from { opacity: 0; transform: scale(1.06); filter: blur(6px); }
-  to { opacity: 1; transform: scale(1); filter: blur(0); }
+  from { transform: translateY(14px); }
+  to { transform: translateY(0); }
 }
 @keyframes tv-pulse {
   0%, 100% { opacity: 1; }

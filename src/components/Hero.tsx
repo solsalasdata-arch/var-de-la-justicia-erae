@@ -1,6 +1,7 @@
 import { useLocale, useTranslation } from '../i18n'
 import TeacherPrompt from './TeacherPrompt'
 import GlossaryTerm from './GlossaryTerm'
+import RotationControls from './RotationControls'
 import { lazy, Suspense, useCallback, useState } from 'react'
 import { ArrowRight, ArrowUpRight, Move3d, Radio, Trophy } from 'lucide-react'
 import SceneBoundary from './three/SceneBoundary'
@@ -17,47 +18,64 @@ function Ball3D() {
   const reduced = useReducedMotion()
   const { ref, inView } = useInView<HTMLDivElement>('0px')
   const [scene, setScene] = useState<'static' | 'loading' | 'ready' | 'failed'>('static')
+  const [angle, setAngle] = useState(0)
+  const [manuallyRotated, setManuallyRotated] = useState(false)
   const onReady = useCallback(() => setScene((current) => current === 'loading' ? 'ready' : current), [])
   const onFailure = useCallback(() => setScene('failed'), [])
   const ready = scene === 'ready'
   const loadScene = () => {
     if (scene === 'static') setScene(hasWebGL() ? 'loading' : 'failed')
-    else if (ready) setScene('static')
+    else if (ready) {
+      setScene('static')
+      setAngle(0)
+      setManuallyRotated(false)
+    }
   }
   return (
-    <div ref={ref} className="relative">
-      <img
-        src={`${base}balon-bronce.svg`}
-        alt=""
-        width={500}
-        height={560}
-        className={`relative h-auto w-full drop-shadow-[0_30px_40px_rgba(17,18,20,0.25)] transition-opacity duration-500 ${ready ? 'opacity-0' : 'opacity-100'}`}
-      />
-      {(scene === 'loading' || ready) && (
-        <div className={`absolute inset-0 touch-pan-y transition-opacity duration-700 ${ready ? 'opacity-100' : 'opacity-0'}`}>
-          <SceneBoundary fallback={null} onFailure={onFailure}>
-            <Suspense fallback={null}>
-              <BallScene active={inView} reduced={reduced} onReady={onReady} onFailure={onFailure} />
-            </Suspense>
-          </SceneBoundary>
-        </div>
-      )}
-      {ready && (
-        <p className="pointer-events-none absolute bottom-[16%] left-1/2 -translate-x-1/2 whitespace-nowrap rounded-full bg-white px-3 py-1 text-[11px] text-ink">
-          {t("Arrastrá para revisar la jugada")}
-        </p>
-      )}
-      <button
-        type="button"
-        onClick={loadScene}
-        aria-disabled={scene === 'loading' || scene === 'failed'}
-        className="absolute bottom-[5%] left-1/2 z-10 flex min-h-11 -translate-x-1/2 items-center gap-1.5 whitespace-nowrap rounded-full bg-white px-3 py-1 text-xs font-semibold text-ink"
-      >
-        <Move3d className="h-3.5 w-3.5" aria-hidden />
-        {ready ? t("Volver a la imagen") : scene === 'loading' ? t("Cargando pelota 3D…") : scene === 'failed' ? t("Pelota 3D no disponible") : t("Ver pelota en 3D")}
-      </button>
-      <span role="status" className="sr-only">{ready ? t("Pelota 3D lista.") : scene === 'failed' ? t("Se muestra la imagen estática.") : ''}</span>
-    </div>
+    <>
+      <div ref={ref} className="relative aspect-[500/560]">
+        <img
+          src={`${base}balon-bronce.svg`}
+          alt=""
+          width={500}
+          height={560}
+          className={`relative h-auto w-full drop-shadow-[0_30px_40px_rgba(17,18,20,0.25)] transition-opacity duration-500 ${ready ? 'opacity-0' : 'opacity-100'}`}
+        />
+        {(scene === 'loading' || ready) && (
+          <div className={`absolute inset-0 touch-pan-y transition-opacity duration-700 ${ready ? 'opacity-100' : 'opacity-0'}`}>
+            <SceneBoundary fallback={null} onFailure={onFailure}>
+              <Suspense fallback={null}>
+                <BallScene active={inView} reduced={reduced} angle={angle} spin={inView && !reduced && !manuallyRotated} onReady={onReady} onFailure={onFailure} />
+              </Suspense>
+            </SceneBoundary>
+          </div>
+        )}
+        {ready && (
+          <p className="pointer-events-none absolute bottom-[16%] left-1/2 -translate-x-1/2 whitespace-nowrap rounded-full bg-white px-3 py-1 text-[11px] text-ink">
+            {t("Arrastrá para revisar la jugada")}
+          </p>
+        )}
+        <button
+          type="button"
+          onClick={loadScene}
+          aria-disabled={scene === 'loading' || scene === 'failed'}
+          className="absolute bottom-[5%] left-1/2 z-10 flex min-h-11 -translate-x-1/2 items-center gap-1.5 whitespace-nowrap rounded-full bg-white px-3 py-1 text-xs font-semibold text-ink"
+        >
+          <Move3d className="h-3.5 w-3.5" aria-hidden />
+          {ready ? t("Volver a la imagen") : scene === 'loading' ? t("Cargando pelota 3D…") : scene === 'failed' ? t("Pelota 3D no disponible") : t("Ver pelota en 3D")}
+        </button>
+        <span role="status" className="sr-only">{ready ? t("Pelota 3D lista.") : scene === 'failed' ? t("Se muestra la imagen estática.") : ''}</span>
+      </div>
+      <div className="min-h-11">
+        {ready && (
+          <RotationControls left="Girar pelota a la izquierda" right="Girar pelota a la derecha" angle={angle}
+            onRotate={(direction) => {
+              setManuallyRotated(true)
+              setAngle((current) => (current + direction * 90) % 360)
+            }} />
+        )}
+      </div>
+    </>
   )
 }
 
@@ -124,7 +142,7 @@ export default function Hero() {
             <span className="font-semibold text-slate-200">{t("¿Quién arbitra cuando el algoritmo decide?")}</span>{' '}
             {t("Inteligencia artificial, evaluación de riesgo y el Estándar de Revisabilidad Algorítmica Efectiva")} (<GlossaryTerm term="erae" />) {t("en el proceso penal.")}
           </p>
-          <div className="tv-rise mt-7 flex flex-col gap-3 [animation-delay:160ms] sm:flex-row">
+          <div className="mt-7 flex flex-col gap-3 sm:flex-row">
             <a
               href="#erae"
               className="inline-flex items-center justify-center gap-2 rounded-xl bg-kick px-6 py-3.5 text-sm font-semibold text-ink shadow-[0_12px_30px_-12px_rgba(242,100,30,0.8)] transition-colors hover:bg-kick-soft"
@@ -143,7 +161,7 @@ export default function Hero() {
         {/* Imagen central: la pelota como estatua, bajo revisión VAR */}
         <div className="relative mx-auto mt-10 w-[min(88vw,460px)] lg:absolute lg:left-[54%] lg:top-[-12px] lg:mt-0 lg:w-[500px] lg:-translate-x-1/2">
           <figure
-            className="tv-slam relative [animation-delay:120ms]"
+            className="relative"
             aria-label={t("Pelota de fútbol de bronce bajo revisión VAR")}
           >
             <Ball3D />
@@ -229,15 +247,14 @@ export default function Hero() {
             </a>
           </div>
         </div>
-
-        {/* Píldora del premio */}
-        <div className="mt-6 flex justify-center lg:absolute lg:bottom-6 lg:left-[46%] lg:mt-0 lg:-translate-x-1/2">
-          <p className="frost tv-rise flex w-fit items-center gap-2 rounded-2xl px-4 py-2.5 text-xs font-semibold text-slate-200 [animation-delay:560ms]">
-            <Trophy className="h-4 w-4 text-kick" aria-hidden /> {t("1.er Premio")}
-            <span className="lg:hidden xl:inline">{t("Monografías · IA en la Justicia,")}</span>
-            <span className="hidden lg:inline xl:hidden">·</span> Tucumán 2026
-          </p>
-        </div>
+      </div>
+      {/* Píldora del premio */}
+      <div className="mx-auto mt-6 flex max-w-6xl justify-center px-5 lg:mt-0">
+        <p className="frost tv-rise flex w-fit items-center gap-2 rounded-2xl px-4 py-2.5 text-xs font-semibold text-slate-200 [animation-delay:560ms]">
+          <Trophy className="h-4 w-4 text-kick" aria-hidden /> {t("1.er Premio")}
+          <span className="lg:hidden xl:inline">{t("Monografías · IA en la Justicia,")}</span>
+          <span className="hidden lg:inline xl:hidden">·</span> Tucumán 2026
+        </p>
       </div>
       <TeacherPrompt section="inicio" />
     </section>
