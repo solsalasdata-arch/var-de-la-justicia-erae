@@ -23,6 +23,7 @@ function keepFocusVisible({ target }: FocusEvent) {
 export default function App() {
   const t = useTranslation()
   const [teacherMode, setTeacherMode] = useState(readTeacherMode)
+  const [checklistFragment, setChecklistFragment] = useState('')
   const teacherAnchor = useRef<{ element: Element; top: number } | null>(null)
   const toggleTeacher = () => {
     const readingLine = (parseFloat(getComputedStyle(document.documentElement).scrollPaddingTop) || 0) + 1
@@ -58,13 +59,13 @@ export default function App() {
       <a href="#contenido" className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-[60] focus:rounded-lg focus:bg-white focus:px-4 focus:py-3 focus:text-ink">
         {t('Saltar al contenido')}
       </a>
-      <Navbar toggleTeacher={toggleTeacher} />
+      <Navbar toggleTeacher={toggleTeacher} checklistFragment={checklistFragment} />
       <main id="contenido" tabIndex={-1} onFocus={keepFocusVisible}>
         <Hero />
         <Prologue />
         <CaseRelato />
         <Balanza />
-        <Erae />
+        <Erae onChecklistFragmentChange={setChecklistFragment} />
         <Assessment />
         <Glossary />
         <Authors />

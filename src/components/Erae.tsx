@@ -15,7 +15,7 @@ const tone = {
   alert: { text: 'text-alert-soft', border: 'border-alert', soft: 'border-alert/50 bg-alert/10', band: 'bg-alert text-on-alert', solid: 'bg-alert' },
 }
 
-export default function Erae() {
+export default function Erae({ onChecklistFragmentChange }: { onChecklistFragmentChange?: (fragment: string) => void }) {
   const t = useTranslation()
   const [checked, setChecked] = useState(() => readChecklist(window.location.hash) ?? {})
   const [share, setShare] = useState<'copied' | string | null>(null)
@@ -74,6 +74,10 @@ export default function Erae() {
   const doneChecks = pillars.reduce((a, p) => a + pillarDone(p.id, p.checks.length), 0)
   const complete = doneChecks === totalChecks
   const selected = precedents.find((p) => p.id === caseId) ?? precedents[0]
+
+  useLayoutEffect(() => {
+    onChecklistFragmentChange?.(doneChecks > 0 ? checklistHash(checked) : '')
+  }, [checked, doneChecks, onChecklistFragmentChange])
 
   return (
     <section id="erae" className="relative border-t border-slate-800 py-24">

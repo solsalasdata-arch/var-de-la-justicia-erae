@@ -49,3 +49,18 @@ test('offers a selectable checklist link when the clipboard is unavailable', asy
   await link.focus()
   expect(await link.evaluate((input) => [input.selectionStart, input.selectionEnd])).toEqual([0, (await link.inputValue()).length])
 })
+
+test('carries current ERAE marks when switching languages', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' })
+  await page.goto('/#revision-erae?checks=v1.100000000000000')
+  await page.getByRole('button', { name: 'Auditar con checklist' }).first().click()
+  const criteria = page.locator('#erae').getByRole('checkbox')
+  await expect(criteria.nth(0)).toBeChecked()
+  await criteria.nth(0).uncheck()
+  await criteria.nth(1).check()
+  await page.getByRole('link', { name: 'PT — Português' }).click()
+  await expect(page.locator('html')).toHaveAttribute('lang', 'pt-BR')
+  await page.getByRole('button', { name: 'Auditar com a lista de verificação' }).first().click()
+  await expect(criteria.nth(0)).not.toBeChecked()
+  await expect(criteria.nth(1)).toBeChecked()
+})

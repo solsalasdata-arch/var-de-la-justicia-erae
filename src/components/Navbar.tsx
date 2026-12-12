@@ -21,7 +21,7 @@ const languages = [
   { locale: 'pt', path: '/pt/', label: 'PT — Português', lang: 'pt-BR' },
 ]
 
-export default function Navbar({ toggleTeacher }: { toggleTeacher: () => void }) {
+export default function Navbar({ toggleTeacher, checklistFragment }: { toggleTeacher: () => void; checklistFragment: string }) {
   const t = useTranslation()
   const locale = useLocale()
   const teacher = useTeacherMode()
@@ -29,7 +29,8 @@ export default function Navbar({ toggleTeacher }: { toggleTeacher: () => void })
   const [active, setActive] = useState<string | null>(null)
   const [scrolled, setScrolled] = useState(false)
   const [progress, setProgress] = useState(0)
-  const languageHash = active === 'inicio' ? '' : active ? `#${active}` : window.location.hash
+  const sectionHash = active === 'inicio' ? '' : active ? `#${active}` : window.location.hash
+  const languageHash = active === 'erae' && checklistFragment ? checklistFragment : sectionHash
 
   useEffect(() => {
     const sections = links.map(({ id }) => document.getElementById(id))
