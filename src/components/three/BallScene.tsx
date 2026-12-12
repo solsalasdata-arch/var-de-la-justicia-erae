@@ -83,9 +83,9 @@ function Ball({ spin }: { spin: boolean }) {
   )
 }
 
-type Props = { active: boolean; reduced: boolean; angle: number; onReady: () => void; onFailure: () => void }
+type Props = { active: boolean; reduced: boolean; angle: number; spin: boolean; onReady: () => void; onFailure: () => void }
 
-export default function BallScene({ active, reduced, angle, onReady, onFailure }: Props) {
+export default function BallScene({ active, reduced, angle, spin, onReady, onFailure }: Props) {
   return (
     <Canvas
       dpr={[1, 1.75]}
@@ -109,7 +109,7 @@ export default function BallScene({ active, reduced, angle, onReady, onFailure }
         azimuth={[-Infinity, Infinity]}
       >
         <group rotation-y={THREE.MathUtils.degToRad(angle)}>
-          <Ball spin={active && !reduced && angle === 0} />
+          <Ball spin={spin} />
         </group>
       </PresentationControls>
       <ContactShadows position={[0, -1.15, 0]} opacity={0.35} scale={4} blur={2.6} far={2} frames={1} />

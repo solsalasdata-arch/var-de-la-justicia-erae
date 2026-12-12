@@ -19,6 +19,7 @@ function Ball3D() {
   const { ref, inView } = useInView<HTMLDivElement>('0px')
   const [scene, setScene] = useState<'static' | 'loading' | 'ready' | 'failed'>('static')
   const [angle, setAngle] = useState(0)
+  const [manuallyRotated, setManuallyRotated] = useState(false)
   const onReady = useCallback(() => setScene((current) => current === 'loading' ? 'ready' : current), [])
   const onFailure = useCallback(() => setScene('failed'), [])
   const ready = scene === 'ready'
@@ -27,6 +28,7 @@ function Ball3D() {
     else if (ready) {
       setScene('static')
       setAngle(0)
+      setManuallyRotated(false)
     }
   }
   return (
@@ -43,7 +45,7 @@ function Ball3D() {
           <div className={`absolute inset-0 touch-pan-y transition-opacity duration-700 ${ready ? 'opacity-100' : 'opacity-0'}`}>
             <SceneBoundary fallback={null} onFailure={onFailure}>
               <Suspense fallback={null}>
-                <BallScene active={inView} reduced={reduced} angle={angle} onReady={onReady} onFailure={onFailure} />
+                <BallScene active={inView} reduced={reduced} angle={angle} spin={inView && !reduced && !manuallyRotated} onReady={onReady} onFailure={onFailure} />
               </Suspense>
             </SceneBoundary>
           </div>
@@ -67,7 +69,10 @@ function Ball3D() {
       <div className="min-h-11">
         {ready && (
           <RotationControls left="Girar pelota a la izquierda" right="Girar pelota a la derecha" angle={angle}
-            onRotate={(direction) => setAngle((current) => (current + direction * 90) % 360)} />
+            onRotate={(direction) => {
+              setManuallyRotated(true)
+              setAngle((current) => (current + direction * 90) % 360)
+            }} />
         )}
       </div>
     </>
