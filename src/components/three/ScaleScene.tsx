@@ -240,7 +240,7 @@ function FitCamera() {
   return null
 }
 
-export default function ScaleScene({ running, reduced, onReady, onFailure, ...rest }: ScaleSceneProps) {
+export default function ScaleScene({ running, reduced, onReady, onFailure, angle, ...rest }: ScaleSceneProps & { angle: number }) {
   return (
     <Canvas
       dpr={[1, 1.75]}
@@ -255,7 +255,9 @@ export default function ScaleScene({ running, reduced, onReady, onFailure, ...re
       <StudioEnv />
       <DragInvalidate />
       <PresentationControls global={false} snap={!reduced} damping={reduced ? 0 : 0.25} speed={1.2} polar={[-0.15, 0.25]} azimuth={[-0.6, 0.6]}>
-        <Scale reduced={reduced || !running} {...rest} />
+        <group rotation-y={THREE.MathUtils.degToRad(angle)}>
+          <Scale reduced={reduced || !running} {...rest} />
+        </group>
       </PresentationControls>
       <ContactShadows position={[0, -1.65, 0]} opacity={0.3} scale={6} blur={2.4} far={3} resolution={256} />
     </Canvas>

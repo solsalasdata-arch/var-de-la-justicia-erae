@@ -3,6 +3,7 @@ import TeacherPrompt from './TeacherPrompt'
 import { lazy, Suspense, useCallback, useState } from 'react'
 import { AlertOctagon, ArrowRight, HelpCircle, Move3d, RotateCcw, Scale } from 'lucide-react'
 import SectionHeader from './SectionHeader'
+import RotationControls from './RotationControls'
 import { defenseFacts, formatScore, fullScore, scoreFactors, summarizeScore, type Factor } from '../data/caso'
 import SceneBoundary from './three/SceneBoundary'
 import { hasWebGL, useInView, useReducedMotion } from '../hooks/useMediaFlags'
@@ -53,6 +54,7 @@ export default function Balanza() {
   const reduced = useReducedMotion()
   const { ref, inView, seen } = useInView<HTMLDivElement>()
   const [scene, setScene] = useState<'loading' | 'ready' | 'failed'>('loading')
+  const [angle, setAngle] = useState(0)
   const onReady = useCallback(() => setScene((current) => current === 'loading' ? 'ready' : current), [])
   const onFailure = useCallback(() => setScene('failed'), [])
 
@@ -107,6 +109,7 @@ export default function Balanza() {
                       factors={scoreFactors}
                       active={active}
                       tilt={tilt}
+                      angle={angle}
                       defenseCount={defenseFacts.length}
                       running={inView}
                       reduced={reduced}
@@ -121,9 +124,13 @@ export default function Balanza() {
               )}
             </div>
             {scene === 'ready' && (
-              <p className="pointer-events-none absolute inset-x-4 bottom-4 z-10 mx-auto flex w-fit items-center gap-1.5 rounded-full bg-white/80 px-3 py-1 text-center text-[11px] font-medium text-slate-300 backdrop-blur">
-                <Move3d className="h-3.5 w-3.5 shrink-0" aria-hidden /> {t("Arrastrá para girar · tocá un bloque para quitarlo")}
-              </p>
+              <div className="absolute inset-x-4 bottom-4 z-10 space-y-2">
+                <p className="pointer-events-none mx-auto flex w-fit items-center gap-1.5 rounded-full bg-white px-3 py-1 text-center text-[11px] font-medium text-slate-300">
+                  <Move3d className="h-3.5 w-3.5 shrink-0" aria-hidden /> {t("Arrastrá para girar · tocá un bloque para quitarlo")}
+                </p>
+                <RotationControls left="Girar balanza a la izquierda" right="Girar balanza a la derecha" angle={angle}
+                  onRotate={(direction) => setAngle((current) => (current + direction * 30) % 360)} />
+              </div>
             )}
           </div>
 

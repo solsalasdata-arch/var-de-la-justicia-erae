@@ -1,5 +1,5 @@
 import { GraduationCap } from 'lucide-react'
-import { useLocale } from '../i18n'
+import { useLocale, useTranslation } from '../i18n'
 import { useTeacherMode } from '../teacher'
 
 const prompts = {
@@ -36,18 +36,19 @@ const prompts = {
 export default function TeacherPrompt({ section }: { section: keyof typeof prompts }) {
   const active = useTeacherMode()
   const locale = useLocale()
+  const t = useTranslation()
   if (!active) return null
   const [question, activity] = prompts[section][locale]
 
   return (
-    <aside className="mx-auto mt-6 max-w-6xl px-5 print:hidden" aria-label={locale === 'en' ? 'Classroom suggestions' : 'Sugerencias para el aula'}>
+    <aside className="mx-auto mt-6 max-w-6xl px-5 print:hidden" aria-label={t('Sugerencias para el aula')}>
       <div className="rounded-xl border border-slate-700 border-l-4 border-l-pitch-deep bg-paper p-5">
         <p className="flex items-center gap-2 font-bold text-ink">
           <GraduationCap className="h-5 w-5" aria-hidden />
-          {locale === 'en' ? 'Classroom suggestions' : 'Sugerencias para el aula'}
+          {t('Sugerencias para el aula')}
         </p>
-        <p className="mt-2"><strong>{locale === 'en' ? 'Discuss:' : 'Para debatir:'}</strong> {question}</p>
-        <p className="mt-2"><strong>{locale === 'en' ? 'Try:' : 'Actividad sugerida:'}</strong> {activity}</p>
+        <p className="mt-2"><strong>{t('Para debatir:')}</strong> {question}</p>
+        <p className="mt-2"><strong>{t('Actividad sugerida:')}</strong> {activity}</p>
       </div>
     </aside>
   )

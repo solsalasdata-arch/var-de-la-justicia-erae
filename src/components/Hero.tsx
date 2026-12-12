@@ -1,6 +1,7 @@
 import { useLocale, useTranslation } from '../i18n'
 import TeacherPrompt from './TeacherPrompt'
 import GlossaryTerm from './GlossaryTerm'
+import RotationControls from './RotationControls'
 import { lazy, Suspense, useCallback, useState } from 'react'
 import { ArrowRight, ArrowUpRight, Move3d, Radio, Trophy } from 'lucide-react'
 import SceneBoundary from './three/SceneBoundary'
@@ -17,12 +18,16 @@ function Ball3D() {
   const reduced = useReducedMotion()
   const { ref, inView } = useInView<HTMLDivElement>('0px')
   const [scene, setScene] = useState<'static' | 'loading' | 'ready' | 'failed'>('static')
+  const [angle, setAngle] = useState(0)
   const onReady = useCallback(() => setScene((current) => current === 'loading' ? 'ready' : current), [])
   const onFailure = useCallback(() => setScene('failed'), [])
   const ready = scene === 'ready'
   const loadScene = () => {
     if (scene === 'static') setScene(hasWebGL() ? 'loading' : 'failed')
-    else if (ready) setScene('static')
+    else if (ready) {
+      setScene('static')
+      setAngle(0)
+    }
   }
   return (
     <div ref={ref} className="relative">
@@ -37,7 +42,7 @@ function Ball3D() {
         <div className={`absolute inset-0 touch-pan-y transition-opacity duration-700 ${ready ? 'opacity-100' : 'opacity-0'}`}>
           <SceneBoundary fallback={null} onFailure={onFailure}>
             <Suspense fallback={null}>
-              <BallScene active={inView} reduced={reduced} onReady={onReady} onFailure={onFailure} />
+              <BallScene active={inView} reduced={reduced} angle={angle} onReady={onReady} onFailure={onFailure} />
             </Suspense>
           </SceneBoundary>
         </div>
@@ -57,6 +62,10 @@ function Ball3D() {
         {ready ? t("Volver a la imagen") : scene === 'loading' ? t("Cargando pelota 3D…") : scene === 'failed' ? t("Pelota 3D no disponible") : t("Ver pelota en 3D")}
       </button>
       <span role="status" className="sr-only">{ready ? t("Pelota 3D lista.") : scene === 'failed' ? t("Se muestra la imagen estática.") : ''}</span>
+      {ready && (
+        <RotationControls left="Girar pelota a la izquierda" right="Girar pelota a la derecha" angle={angle}
+          onRotate={(direction) => setAngle((current) => (current + direction * 90) % 360)} />
+      )}
     </div>
   )
 }
@@ -124,7 +133,7 @@ export default function Hero() {
             <span className="font-semibold text-slate-200">{t("¿Quién arbitra cuando el algoritmo decide?")}</span>{' '}
             {t("Inteligencia artificial, evaluación de riesgo y el Estándar de Revisabilidad Algorítmica Efectiva")} (<GlossaryTerm term="erae" />) {t("en el proceso penal.")}
           </p>
-          <div className="tv-rise mt-7 flex flex-col gap-3 [animation-delay:160ms] sm:flex-row">
+          <div className="mt-7 flex flex-col gap-3 sm:flex-row">
             <a
               href="#erae"
               className="inline-flex items-center justify-center gap-2 rounded-xl bg-kick px-6 py-3.5 text-sm font-semibold text-ink shadow-[0_12px_30px_-12px_rgba(242,100,30,0.8)] transition-colors hover:bg-kick-soft"
@@ -143,7 +152,7 @@ export default function Hero() {
         {/* Imagen central: la pelota como estatua, bajo revisión VAR */}
         <div className="relative mx-auto mt-10 w-[min(88vw,460px)] lg:absolute lg:left-[54%] lg:top-[-12px] lg:mt-0 lg:w-[500px] lg:-translate-x-1/2">
           <figure
-            className="tv-slam relative [animation-delay:120ms]"
+            className="relative"
             aria-label={t("Pelota de fútbol de bronce bajo revisión VAR")}
           >
             <Ball3D />

@@ -1,4 +1,4 @@
-import { useLocale, useTranslation } from '../i18n'
+import { useTranslation } from '../i18n'
 import TeacherPrompt from './TeacherPrompt'
 import { BrainCircuit, GraduationCap, Mail, MapPin, Trophy } from 'lucide-react'
 import SectionHeader from './SectionHeader'
@@ -7,7 +7,6 @@ const committee = ['José Ignacio Pastores', 'Adolfo Iriarte Yanicelli', 'Ana Ma
 
 export default function Authors() {
   const t = useTranslation()
-  const locale = useLocale()
   return (
     <section id="autoras" className="relative border-t border-slate-800/60 py-24">
       <div className="mx-auto max-w-6xl px-5">
@@ -64,7 +63,7 @@ export default function Authors() {
           <div className="relative">
             <div>
               <h3 className="font-serif text-3xl font-bold text-ink sm:text-4xl">
-                {locale === 'en' ? 'First prize · Monograph category' : <>1.<sup>er</sup> Premio · Categoría Monografías</>}
+                {t('1.er Premio · Categoría Monografías')}
               </h3>
               <p className="mt-1 text-sm font-semibold text-var-soft">{t("Fallo oficial del Comité Evaluador")}</p>
               <p className="mt-3 max-w-2xl leading-relaxed text-slate-300">

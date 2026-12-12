@@ -1,4 +1,4 @@
-import { useLayoutEffect, useRef, useState } from 'react'
+import { useLayoutEffect, useRef, useState, type FocusEvent } from 'react'
 import Navbar from './components/Navbar'
 import Hero from './components/Hero'
 import Prologue from './components/Prologue'
@@ -10,6 +10,13 @@ import Footer from './components/Footer'
 import Glossary from './components/Glossary'
 import { useTranslation } from './i18n'
 import { readTeacherMode, TeacherContext, teacherKey } from './teacher'
+
+function keepFocusVisible({ target }: FocusEvent) {
+  if (!(target instanceof HTMLElement) || !target.matches(':focus-visible') || target.closest(':popover-open')) return
+  const top = target.getBoundingClientRect().top
+  const clearTop = parseFloat(getComputedStyle(document.documentElement).scrollPaddingTop)
+  if (top < clearTop) window.scrollBy({ top: top - clearTop, behavior: 'instant' })
+}
 
 export default function App() {
   const t = useTranslation()
@@ -49,7 +56,7 @@ export default function App() {
         {t('Saltar al contenido')}
       </a>
       <Navbar toggleTeacher={toggleTeacher} />
-      <main id="contenido" tabIndex={-1}>
+      <main id="contenido" tabIndex={-1} onFocus={keepFocusVisible}>
         <Hero />
         <Prologue />
         <CaseRelato />

@@ -30,14 +30,16 @@
     "three": "^0.187.0"
   },
   "devDependencies": {
-    "@playwright/test": "1.66.0",
+    "@axe-core/playwright": "^4.14.1",
     "@eslint/js": "^9.25.0",
+    "@playwright/test": "1.66.0",
     "@testing-library/react": "16.3.3",
     "@testing-library/user-event": "14.6.15",
     "@types/react": "^19.1.2",
     "@types/react-dom": "^19.1.2",
     "@types/three": "^0.187.0",
     "@vitejs/plugin-react": "^4.4.1",
+    "@vitest/coverage-v8": "^5.1.2",
     "autoprefixer": "^10.6.2",
     "eslint": "^9.25.0",
     "eslint-plugin-react-hooks": "^5.2.0",
