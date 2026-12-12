@@ -16,21 +16,54 @@
   font-display: optional;
 }
 
+:root {
+  --night: light-dark(#e9e8e4, #17181A);
+  --mist: light-dark(#f3f2ef, #202123);
+  --paper: light-dark(#ffffff, #27292B);
+  --white: light-dark(#ffffff, #27292B);
+  --ink: light-dark(#111214, #F2F1ED);
+  --slate-100: light-dark(#141517, #EFEEEA);
+  --slate-200: light-dark(#24262a, #E3E2DE);
+  --slate-300: light-dark(#3c3f43, #D4D4CD);
+  --slate-400: light-dark(#64686c, #BABBB5);
+  --slate-500: light-dark(#878b8e, #A8AAA6);
+  --slate-600: light-dark(#a7aaac, #797C79);
+  --slate-700: light-dark(#cdcfcf, #525551);
+  --slate-800: light-dark(#dcddda, #414440);
+  --slate-850: light-dark(#f7f7f5, #282A29);
+  --slate-900: light-dark(#efefec, #232524);
+  --var: light-dark(#d4d4cf, #464A43);
+  --var-soft: light-dark(#3f4245, #D5D8D1);
+  --pitch-deep: light-dark(#4d7c0f, #D7F23A);
+  --alert-soft: light-dark(#b4122b, #FF9CAC);
+  --alert-ink: light-dark(#c8102e, #FF9CAC);
+  --inverse: light-dark(#ffffff, #161719);
+  --kick-inverse: light-dark(#ff7a35, #95300A);
+}
+
+@media screen {
+  :root[data-theme="dark"] { color-scheme: dark; }
+}
+
+@media screen and (prefers-color-scheme: dark) {
+  :root:not([data-theme]) { color-scheme: dark; }
+}
+
 @layer base {
   html {
     scroll-behavior: smooth;
     scroll-padding-top: 5rem;
     color-scheme: light;
-    scrollbar-color: #a7aaac #e9e8e4;
+    scrollbar-color: var(--slate-600) var(--night);
   }
   body {
     @apply bg-night font-sans text-slate-300 antialiased;
   }
   ::selection {
-    @apply bg-pitch/60 text-ink;
+    @apply bg-pitch/60 text-on-accent;
   }
   :focus-visible {
-    outline: 2px solid #111214;
+    outline: 2px solid var(--ink);
     outline-offset: 3px;
     border-radius: 0.5rem;
   }
@@ -59,7 +92,7 @@
     @apply bg-gradient-to-b from-slate-500 via-slate-300 to-ink bg-clip-text font-serif text-3xl font-bold uppercase leading-[1.02] tracking-tight text-transparent sm:text-4xl lg:text-5xl;
   }
   .headline-gradient {
-    @apply bg-gradient-to-b from-[#9A9DA0] via-[#55585C] to-ink bg-clip-text text-transparent;
+    @apply bg-gradient-to-b from-[light-dark(#9A9DA0,#DADCD5)] via-[light-dark(#55585C,#C2C6BC)] to-ink bg-clip-text text-transparent;
   }
   .frost {
     @apply border border-white/80 bg-white/55 shadow-[0_24px_60px_-28px_rgba(17,18,20,0.4)] backdrop-blur-xl;
@@ -127,13 +160,13 @@
 @layer utilities {
   .tv-floodlights {
     background:
-      radial-gradient(55% 60% at 50% 40%, rgba(255, 255, 255, 0.95), transparent 70%),
-      radial-gradient(80% 70% at 50% 110%, rgba(215, 242, 58, 0.18), transparent 70%),
-      linear-gradient(180deg, #f1f0ed 0%, #e3e2de 100%);
+      radial-gradient(55% 60% at 50% 40%, light-dark(rgba(255, 255, 255, 0.95), #3C3F38), transparent 70%),
+      radial-gradient(80% 70% at 50% 110%, light-dark(rgba(215, 242, 58, 0.18), rgba(215, 242, 58, 0.08)), transparent 70%),
+      linear-gradient(180deg, light-dark(#f1f0ed, #202123) 0%, light-dark(#e3e2de, #191A1C) 100%);
   }
   .tv-led {
-    background-color: rgba(255, 255, 255, 0.6);
-    background-image: radial-gradient(rgba(17, 18, 20, 0.06) 1px, transparent 1.4px);
+    background-color: light-dark(rgba(255, 255, 255, 0.6), #222426);
+    background-image: radial-gradient(light-dark(rgba(17, 18, 20, 0.06), rgba(255, 255, 255, 0.08)) 1px, transparent 1.4px);
     background-size: 6px 6px;
   }
   .tv-rise {

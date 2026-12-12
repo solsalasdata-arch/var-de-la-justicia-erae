@@ -1,3 +1,5 @@
+import type { Locale } from '../i18n'
+
 export type Factor = {
   id: string
   label: string
@@ -60,9 +62,9 @@ export const scoreFactors: Factor[] = [
   },
 ]
 
-export const formatScore = (hundredths: number, locale: 'es' | 'en' = 'es') => {
+export const formatScore = (hundredths: number, locale: Locale = 'es') => {
   const score = (hundredths / 100).toFixed(2)
-  return locale === 'es' ? score.replace('.', ',') : score
+  return locale === 'en' ? score : score.replace('.', ',')
 }
 
 export function summarizeScore(factors: readonly Factor[]) {

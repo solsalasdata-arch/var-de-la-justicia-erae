@@ -4,9 +4,10 @@ import ts from 'typescript'
 import { expect, test } from 'vitest'
 import { defenseFacts, mateoProfile, prosecutionGrounds, scoreFactors, technicalGaps } from './data/caso'
 import { norms, pillars, precedents } from './data/erae'
-import messages from './messages.en'
+import en from './messages.en'
+import pt from './messages.pt'
 
-test('the English catalog covers Spanish source keys without orphan keys or changed placeholders', () => {
+test.each([['en', en], ['pt', pt]])('the %s catalog covers Spanish source keys without orphan keys or changed placeholders', (_, messages) => {
   const literals = new Set()
   const required = new Set([
     ...defenseFacts,
@@ -20,7 +21,7 @@ test('the English catalog covers Spanish source keys without orphan keys or chan
     ...norms.filter(({ id }) => id === 'ley27785').map(({ scope }) => scope),
   ])
   for (const file of readdirSync('src', { recursive: true }).map(String)) {
-    if (!/\.tsx?$/.test(file) || file.includes('.test.') || file === 'messages.en.ts') continue
+    if (!/\.tsx?$/.test(file) || file.includes('.test.') || /^messages\.[a-z]+\.ts$/.test(file)) continue
     const source = ts.createSourceFile(file, readFileSync(resolve('src', file), 'utf8'), ts.ScriptTarget.Latest, true)
     const visit = (node) => {
       if (ts.isStringLiteralLike(node)) literals.add(node.text)

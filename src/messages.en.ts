@@ -11,6 +11,7 @@ const messages = {
   "Cerrar menú": "Close menu",
   "Abrir menú": "Open menu",
   "Modo docente": "Teaching mode",
+  "Modo oscuro": "Dark mode",
   "Términos": "Terms",
   "Abrí un término para leer una definición jurídica o técnica breve.": "Open a term for a short legal or technical definition.",
   "Cerrar definición": "Close definition",

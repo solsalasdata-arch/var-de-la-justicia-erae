@@ -9,9 +9,9 @@ import ReviewSheet from './ReviewSheet'
 import { norms, pillars, precedents } from '../data/erae'
 
 const tone = {
-  pitch: { text: 'text-pitch-deep', border: 'border-pitch', soft: 'border-pitch/50 bg-pitch/10', band: 'bg-pitch text-ink', solid: 'bg-pitch' },
+  pitch: { text: 'text-pitch-deep', border: 'border-pitch', soft: 'border-pitch/50 bg-pitch/10', band: 'bg-pitch text-on-accent', solid: 'bg-pitch' },
   var: { text: 'text-var-soft', border: 'border-var', soft: 'border-var/50 bg-var/10', band: 'bg-var text-ink', solid: 'bg-var' },
-  alert: { text: 'text-alert-soft', border: 'border-alert', soft: 'border-alert/50 bg-alert/10', band: 'bg-alert text-white', solid: 'bg-alert' },
+  alert: { text: 'text-alert-soft', border: 'border-alert', soft: 'border-alert/50 bg-alert/10', band: 'bg-alert text-on-alert', solid: 'bg-alert' },
 }
 
 export default function Erae() {
@@ -67,7 +67,7 @@ export default function Erae() {
           <button
             type="button"
             onClick={() => setStep(guided ? null : 0)}
-            className="inline-flex min-h-[44px] items-center gap-2 rounded-lg bg-pitch px-4 py-2 text-sm font-bold text-ink hover:bg-pitch-soft"
+            className="inline-flex min-h-[44px] items-center gap-2 rounded-lg bg-pitch px-4 py-2 text-sm font-bold text-on-accent hover:bg-pitch-soft"
           >
             {guided ? t("Volver a la revisión libre") : t("Iniciar revisión guiada")}
             {!guided && <ArrowRight className="h-4 w-4" aria-hidden />}
@@ -80,7 +80,7 @@ export default function Erae() {
               <li
                 key={label}
                 aria-current={step === index ? 'step' : undefined}
-                className={`rounded-lg border px-3 py-2 text-sm font-semibold ${step === index ? 'border-ink bg-ink text-white' : 'border-slate-700 text-slate-300'}`}
+                className={`rounded-lg border px-3 py-2 text-sm font-semibold ${step === index ? 'border-ink bg-ink text-inverse' : 'border-slate-700 text-slate-300'}`}
               >
                 <span className="mr-2 font-mono text-xs">0{index + 1}</span>{label}
               </li>
@@ -175,7 +175,7 @@ export default function Erae() {
               </button>
             )}
             {!result && (
-              <button type="button" onClick={() => setStep(step + 1)} className="min-h-[44px] rounded-lg bg-ink px-4 text-sm font-semibold text-white hover:bg-slate-200">
+              <button type="button" onClick={() => setStep(step + 1)} className="min-h-[44px] rounded-lg bg-ink px-4 text-sm font-semibold text-inverse hover:bg-slate-200">
                 {step === pillars.length - 1 ? t("Ver ficha de revisión") : t("Siguiente dimensión")}
               </button>
             )}
@@ -229,7 +229,7 @@ export default function Erae() {
         </ol>
 
         <figure className="mt-12 overflow-hidden rounded-xl shadow-[0_12px_32px_rgba(0,0,0,0.12)]">
-          <figcaption className="font-tv flex items-center gap-2 bg-pitch px-5 py-2 text-lg font-extrabold uppercase tracking-wide text-ink">
+          <figcaption className="font-tv flex items-center gap-2 bg-pitch px-5 py-2 text-lg font-extrabold uppercase tracking-wide text-on-accent">
             <BookOpen className="h-5 w-5" aria-hidden /> {t("Propuesta normativa de la monografía")}
           </figcaption>
           <blockquote className="bg-white px-5 py-6 font-serif text-lg leading-relaxed text-ink sm:px-8 sm:text-xl">

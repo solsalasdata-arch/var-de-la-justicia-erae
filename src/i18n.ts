@@ -1,6 +1,6 @@
 import { createContext, useContext } from 'react'
 
-export type Locale = 'es' | 'en'
+export type Locale = 'es' | 'en' | 'pt'
 export type Translate = (source: string, ...values: (string | number)[]) => string
 export type Messages = Readonly<Record<string, string>>
 

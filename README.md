@@ -32,7 +32,8 @@ El proyecto cruza **Derecho Penal** e **Inteligencia Artificial / Ciencia de Dat
 
 - **Glosario:** abrí los términos subrayados del relato para ver una definición. Podés cerrar el panel con Escape o con su botón. La sección Glosario reúne todas las definiciones.
 - **Modo docente:** el control de navegación agranda la tipografía, reduce el movimiento y muestra sugerencias de debate y actividades. La preferencia se guarda en el navegador.
-- **Idiomas:** el sitio abre en español en `/`; la versión inglesa se publica en `/en/` con metadatos propios. El enlace EN/ES abre la sección que se está leyendo, aunque se haya llegado desplazando la página. Las referencias y citas de las fuentes se conservan en su idioma original.
+- **Idiomas:** español en `/`, inglés en `/en/` y portugués en `/pt/`, con metadatos propios. Los enlaces de idioma conservan la sección que se está leyendo. Las citas y los nombres de las fuentes oficiales se conservan en su idioma original. El [reglamento del concurso](https://congresoia.fam.org.ar/ponencias) admite trabajos en esos tres idiomas.
+- **Tema claro y oscuro:** el sitio sigue la preferencia del sistema hasta que se elige un tema en la navegación. La elección se guarda en el navegador y la ficha se imprime en claro.
 
 ## Stack
 
