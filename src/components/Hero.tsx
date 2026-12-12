@@ -145,7 +145,7 @@ export default function Hero() {
           <div className="mt-7 flex flex-col gap-3 sm:flex-row">
             <a
               href="#erae"
-              className="inline-flex items-center justify-center gap-2 rounded-xl bg-kick px-6 py-3.5 text-sm font-semibold text-ink shadow-[0_12px_30px_-12px_rgba(242,100,30,0.8)] transition-colors hover:bg-kick-soft"
+              className="inline-flex items-center justify-center gap-2 rounded-xl bg-kick px-6 py-3.5 text-sm font-semibold text-on-accent shadow-[0_12px_30px_-12px_rgba(242,100,30,0.8)] transition-colors hover:bg-kick-soft"
             >
               {t("Explorar el Estándar ERAE")} <ArrowRight className="h-4 w-4" aria-hidden />
             </a>
@@ -153,7 +153,7 @@ export default function Hero() {
               href="#caso"
               className="inline-flex items-center justify-center gap-2 rounded-xl border border-white bg-white/80 px-6 py-3.5 text-sm font-semibold text-ink shadow-sm transition-colors hover:bg-white"
             >
-              <Radio className="h-4 w-4 text-alert" aria-hidden /> {t("Seguir el caso Mateo")}
+              <Radio className="h-4 w-4 text-alert-ink" aria-hidden /> {t("Seguir el caso Mateo")}
             </a>
           </div>
         </div>
@@ -173,7 +173,7 @@ export default function Hero() {
               <span className="absolute bottom-0 right-0 h-8 w-8 border-b-2 border-r-2 border-ink/70" />
               <span className="absolute inset-y-[-6%] left-[63%] w-[3px] rounded-full bg-pitch shadow-[0_0_14px_rgba(215,242,58,0.9)]" />
             </div>
-            <figcaption className="absolute left-[4%] top-[-4%] flex items-center gap-2 rounded-full bg-ink px-3 py-1.5 font-mono text-[11px] font-semibold uppercase tracking-wider text-white">
+            <figcaption className="absolute left-[4%] top-[-4%] flex items-center gap-2 rounded-full bg-ink px-3 py-1.5 font-mono text-[11px] font-semibold uppercase tracking-wider text-inverse">
               <span className="tv-pulse h-2 w-2 rounded-full bg-alert" aria-hidden /> {t("Revisión VAR · 90:00")}
             </figcaption>
           </figure>
@@ -190,7 +190,7 @@ export default function Hero() {
                   <span
                     key={p.id}
                     title={t(p.title)}
-                    className="grid h-9 w-9 place-items-center rounded-full border-2 border-white bg-[#D9D6D0] text-ink"
+                    className="grid h-9 w-9 place-items-center rounded-full border-2 border-white bg-[#D9D6D0] text-on-accent"
                   >
                     <Icon className="h-4 w-4" aria-hidden />
                   </span>
@@ -200,7 +200,7 @@ export default function Hero() {
             <a
               href="#caso"
               aria-label={t("Seguir el caso Mateo")}
-              className="grid h-9 w-9 place-items-center rounded-full bg-white text-ink shadow-sm transition-colors hover:bg-pitch"
+              className="grid h-9 w-9 place-items-center rounded-full bg-white text-ink shadow-sm transition-colors hover:bg-pitch hover:text-on-accent"
             >
               <ArrowUpRight className="h-4 w-4" aria-hidden />
             </a>

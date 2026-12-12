@@ -8,9 +8,9 @@ type Props = {
 }
 
 const toneClass = {
-  pitch: 'bg-pitch text-ink',
+  pitch: 'bg-pitch text-on-accent',
   var: 'bg-var text-ink',
-  alert: 'bg-alert text-white',
+  alert: 'bg-alert text-on-alert',
 }
 
 export default function SectionHeader({ chapter, tone = 'pitch', title, intro }: Props) {

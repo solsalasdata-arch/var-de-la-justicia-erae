@@ -78,8 +78,8 @@ export default function Prologue() {
               className={`rounded-lg px-3 py-2 text-sm font-semibold transition ${
                 side === id
                   ? id === 'cancha'
-                    ? 'bg-pitch text-ink'
-                    : 'bg-alert text-white'
+                    ? 'bg-pitch text-on-accent'
+                    : 'bg-alert text-on-alert'
                   : 'text-slate-400 hover:text-ink'
               }`}
             >
@@ -128,7 +128,7 @@ export default function Prologue() {
                   <div className="absolute inset-x-0 h-1/3 animate-scan bg-gradient-to-b from-transparent via-var/10 to-transparent" />
                 </>
               )}
-              <div className="absolute left-3 top-3 flex items-center gap-2 rounded-md bg-black/50 px-2 py-1 font-mono text-[11px] uppercase tracking-wider text-white/80">
+              <div className="absolute left-3 top-3 flex items-center gap-2 rounded-md bg-black/50 px-2 py-1 font-mono text-[11px] uppercase tracking-wider text-on-alert/80">
                 {step === 2 ? (
                   <>
                     <Tv className="h-3 w-3 text-var-soft" aria-hidden /> {t('Repetición')} · {t(angles[angle])} · 0.25x
@@ -175,7 +175,7 @@ export default function Prologue() {
               {!finished ? (
                 <button
                   onClick={advance}
-                  className="inline-flex items-center gap-2 rounded-lg bg-pitch px-4 py-2 text-sm font-semibold text-ink hover:bg-pitch-soft"
+                  className="inline-flex items-center gap-2 rounded-lg bg-pitch px-4 py-2 text-sm font-semibold text-on-accent hover:bg-pitch-soft"
                 >
                   <Eye className="h-4 w-4" aria-hidden />
                   {step === 2 && angle < angles.length - 1 ? t("Ver otro ángulo") : t("Revisar la jugada")}
@@ -223,7 +223,7 @@ export default function Prologue() {
                 ))}
               </div>
               <div className="mt-5 border-t border-slate-800 pt-4 text-center">
-                <p className="font-mono text-3xl font-bold text-alert sm:text-4xl">{formatScore(fullScore.total, locale)} {t("/ 1,00")}</p>
+                <p className="font-mono text-3xl font-bold text-alert-ink sm:text-4xl">{formatScore(fullScore.total, locale)} {t("/ 1,00")}</p>
                 <p className="mt-1 font-mono text-sm font-semibold tracking-[0.3em] text-alert-soft">{t("— RIESGO ELEVADO")}</p>
               </div>
             </div>

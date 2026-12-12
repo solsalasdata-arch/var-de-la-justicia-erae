@@ -77,7 +77,7 @@ export default function Balanza() {
           tone="alert"
           title={
             <>
-              <span id="balanza-titulo">{t("La balanza del")} <span className="text-alert">{displayedScore}</span></span>
+              <span id="balanza-titulo">{t("La balanza del")} <span className="text-alert-ink">{displayedScore}</span></span>
             </>
           }
           intro={t("Poné y sacá cada variable del puntaje de Mateo y mirá cómo se inclina la balanza. Los pesos son los del desglose del caso hipotético de la monografía.")}
@@ -90,10 +90,10 @@ export default function Balanza() {
             className="tv-floodlights relative min-h-[360px] overflow-hidden rounded-3xl border border-white/80 shadow-[0_24px_60px_-28px_rgba(17,18,20,0.4)] sm:min-h-[440px]"
           >
             <div className="pointer-events-none absolute inset-x-4 top-4 z-10 flex items-start justify-between gap-2 font-mono text-[11px] font-semibold uppercase tracking-wider">
-              <span className="rounded-full bg-ink px-3 py-1.5 text-white">
-                {t("Fiscalía ·")} <span className="text-kick-soft">{formatScore(score, locale)}</span>
+              <span className="rounded-full bg-ink px-3 py-1.5 text-inverse">
+                {t("Fiscalía ·")} <span className="text-kick-inverse">{formatScore(score, locale)}</span>
               </span>
-              <span className="rounded-full bg-pitch px-3 py-1.5 text-ink">{t("Defensa ·")} {defenseFacts.length} {t("hechos")}</span>
+              <span className="rounded-full bg-pitch px-3 py-1.5 text-on-accent">{t("Defensa ·")} {defenseFacts.length} {t("hechos")}</span>
             </div>
             {/* encuadre VAR */}
             <div aria-hidden className="pointer-events-none absolute inset-6 z-10">
@@ -145,7 +145,7 @@ export default function Balanza() {
                 <p className="mt-2 text-xs text-slate-400">{t("Puntaje original:")} {displayedScore}</p>
               </div>
               <div className="text-right">
-                <p className="font-mono text-2xl font-bold tabular-nums text-alert">{wrongShare}%</p>
+                <p className="font-mono text-2xl font-bold tabular-nums text-alert-ink">{wrongShare}%</p>
                 <p className="max-w-[140px] text-xs leading-snug text-slate-400">{t("sale de un dato que no es de Mateo")}</p>
               </div>
             </div>
@@ -174,7 +174,7 @@ export default function Balanza() {
                       } hover:border-ink/40`}
                     >
                       {wrong ? (
-                        <AlertOctagon className="h-4 w-4 shrink-0 text-alert" aria-hidden />
+                        <AlertOctagon className="h-4 w-4 shrink-0 text-alert-ink" aria-hidden />
                       ) : (
                         <HelpCircle className="h-4 w-4 shrink-0 text-slate-400" aria-hidden />
                       )}
@@ -196,7 +196,7 @@ export default function Balanza() {
                   type="button"
                   onClick={() => setActive(p.active)}
                   className={`inline-flex items-center gap-1.5 rounded-full px-3.5 py-2 text-xs font-semibold transition-colors ${
-                    presetOn === p.id ? 'bg-ink text-white' : 'bg-white/80 text-ink hover:bg-white'
+                    presetOn === p.id ? 'bg-ink text-inverse' : 'bg-white/80 text-ink hover:bg-white'
                   }`}
                 >
                   {p.id === 'todo' ? <RotateCcw className="h-3.5 w-3.5" aria-hidden /> : <Scale className="h-3.5 w-3.5" aria-hidden />}
@@ -218,7 +218,7 @@ export default function Balanza() {
               {t("Quitar variables muestra de dónde sale el puntaje. Para decidir qué valor darle, hace falta revisar cómo se obtuvo, si pudo impugnarse y cómo lo valoró el juez.")}
             </p>
           </div>
-          <a href="#revision-erae" className="inline-flex min-h-[44px] items-center gap-2 rounded-lg bg-pitch px-4 text-sm font-bold text-ink hover:bg-pitch-soft">
+          <a href="#revision-erae" className="inline-flex min-h-[44px] items-center gap-2 rounded-lg bg-pitch px-4 text-sm font-bold text-on-accent hover:bg-pitch-soft">
             {t("Ir a la mesa de revisión")} <ArrowRight className="h-4 w-4 shrink-0" aria-hidden />
           </a>
         </div>

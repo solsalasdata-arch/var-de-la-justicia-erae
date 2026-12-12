@@ -89,6 +89,19 @@ test('cambia de idioma en la sección visible aunque el fragmento no haya cambia
   await expect(page.getByRole('heading', { name: /Effective Algorithmic Reviewability Standard/ })).toBeInViewport()
 })
 
+test('mantém a seção em português e traduz o glossário e as atividades', async ({ page }) => {
+  await page.goto('/#caso')
+  await expect(page.locator('#caso h2')).toBeInViewport()
+  await page.getByRole('link', { name: 'PT — Português' }).click()
+  await expect(page).toHaveURL(/\/pt\/#caso$/)
+  await expect(page.locator('html')).toHaveAttribute('lang', 'pt-BR')
+  await expect(page.getByRole('heading', { name: 'Uma estatística pode virar uma cela' })).toBeInViewport()
+  await page.getByRole('button', { name: 'Modo docente' }).click()
+  await expect(page.locator('#caso').getByText('Quais argumentos da acusação se sustentam sem o relatório?')).toBeVisible()
+  await page.getByRole('button', { name: 'ERAE', exact: true }).click()
+  await expect(page.getByRole('group', { name: 'ERAE', exact: true }).getByText(/proposto na monografia/)).toBeVisible()
+})
+
 test('traduce los textos de la monografía sin renombrar las fuentes jurídicas', async ({ page }) => {
   await page.goto('/en/')
   const proposal = page.locator('#erae blockquote')

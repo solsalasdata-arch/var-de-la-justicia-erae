@@ -4,12 +4,21 @@
     <loc>https://var-de-la-justicia-erae.vercel.app/</loc>
     <xhtml:link rel="alternate" hreflang="es" href="https://var-de-la-justicia-erae.vercel.app/" />
     <xhtml:link rel="alternate" hreflang="en" href="https://var-de-la-justicia-erae.vercel.app/en/" />
+    <xhtml:link rel="alternate" hreflang="pt" href="https://var-de-la-justicia-erae.vercel.app/pt/" />
     <xhtml:link rel="alternate" hreflang="x-default" href="https://var-de-la-justicia-erae.vercel.app/" />
   </url>
   <url>
     <loc>https://var-de-la-justicia-erae.vercel.app/en/</loc>
     <xhtml:link rel="alternate" hreflang="es" href="https://var-de-la-justicia-erae.vercel.app/" />
     <xhtml:link rel="alternate" hreflang="en" href="https://var-de-la-justicia-erae.vercel.app/en/" />
+    <xhtml:link rel="alternate" hreflang="pt" href="https://var-de-la-justicia-erae.vercel.app/pt/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://var-de-la-justicia-erae.vercel.app/" />
+  </url>
+  <url>
+    <loc>https://var-de-la-justicia-erae.vercel.app/pt/</loc>
+    <xhtml:link rel="alternate" hreflang="es" href="https://var-de-la-justicia-erae.vercel.app/" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://var-de-la-justicia-erae.vercel.app/en/" />
+    <xhtml:link rel="alternate" hreflang="pt" href="https://var-de-la-justicia-erae.vercel.app/pt/" />
     <xhtml:link rel="alternate" hreflang="x-default" href="https://var-de-la-justicia-erae.vercel.app/" />
   </url>
 </urlset>

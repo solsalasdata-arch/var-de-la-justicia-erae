@@ -1,6 +1,6 @@
 import { expect, test } from '@playwright/test'
 
-for (const path of ['/', '/en/']) {
+for (const path of ['/', '/en/', '/pt/']) {
   test(`keeps the mobile hero stable while fonts load on ${path}`, async ({ page }) => {
     await page.setViewportSize({ width: 412, height: 823 })
     await page.addInitScript(() => {

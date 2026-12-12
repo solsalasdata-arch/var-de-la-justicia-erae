@@ -5,8 +5,10 @@ import App from './App.tsx'
 import { LocaleContext } from './i18n'
 
 async function renderApp() {
-  const locale = document.documentElement.lang === 'en' ? 'en' : 'es'
-  const messages = locale === 'en' ? (await import('./messages.en')).default : {}
+  const lang = document.documentElement.lang
+  const locale = lang === 'en' ? 'en' : lang === 'pt-BR' ? 'pt' : 'es'
+  const messages = locale === 'en' ? (await import('./messages.en')).default
+    : locale === 'pt' ? (await import('./messages.pt')).default : {}
   createRoot(document.getElementById('root')!).render(
     <StrictMode>
       <LocaleContext.Provider value={{ locale, messages }}>

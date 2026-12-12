@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react'
 import { GraduationCap, Menu, MonitorPlay, X } from 'lucide-react'
 import { useLocale, useTranslation } from '../i18n'
 import { useTeacherMode } from '../teacher'
+import ThemeToggle from './ThemeToggle'
 
 const links = [
   { id: 'inicio', label: 'Inicio' },
@@ -11,6 +12,12 @@ const links = [
   { id: 'erae', label: 'Estándar ERAE' },
   { id: 'glosario', label: 'Glosario' },
   { id: 'autoras', label: 'Autoría' },
+]
+
+const languages = [
+  { locale: 'es', path: '/', label: 'ES — Español', lang: 'es' },
+  { locale: 'en', path: '/en/', label: 'EN — English', lang: 'en' },
+  { locale: 'pt', path: '/pt/', label: 'PT — Português', lang: 'pt-BR' },
 ]
 
 export default function Navbar({ toggleTeacher }: { toggleTeacher: () => void }) {
@@ -60,12 +67,12 @@ export default function Navbar({ toggleTeacher }: { toggleTeacher: () => void })
         scrolled || open ? 'border-b border-white/70 bg-mist/75 backdrop-blur-xl' : 'bg-transparent'
       }`}
     >
-      <div className="mx-auto flex h-[72px] max-w-6xl items-center justify-between gap-2 px-3 sm:px-5">
-        <a href="#inicio" className="flex items-center gap-2.5 text-ink" onClick={() => setOpen(false)}>
-          <span className="grid h-8 w-8 place-items-center rounded-lg bg-ink text-pitch">
+      <div className="mx-auto flex h-[72px] max-w-6xl items-center justify-between gap-1 px-2 sm:gap-2 sm:px-5">
+        <a href="#inicio" aria-label={t('El VAR de la Justicia')} className="flex shrink-0 items-center gap-2.5 text-ink" onClick={() => setOpen(false)}>
+          <span className="grid h-8 w-8 place-items-center rounded-lg bg-on-accent text-pitch">
             <MonitorPlay className="h-4 w-4" aria-hidden />
           </span>
-          <span className="font-serif text-base font-semibold tracking-tight">{t('El VAR de la Justicia')}</span>
+          <span className="hidden font-serif text-base font-semibold tracking-tight sm:inline">{t('El VAR de la Justicia')}</span>
         </a>
 
         <ul className="hidden items-center gap-0.5 rounded-full border border-white/80 bg-white/45 p-1 backdrop-blur-xl xl:flex">
@@ -85,19 +92,22 @@ export default function Navbar({ toggleTeacher }: { toggleTeacher: () => void })
         </ul>
 
         <div className="flex shrink-0 items-center gap-1">
+          <ThemeToggle />
           <button
             type="button"
             aria-pressed={teacher}
             aria-label={t('Modo docente')}
             onClick={toggleTeacher}
-            className={`inline-flex min-h-[44px] min-w-[44px] items-center justify-center gap-1.5 rounded-lg border border-slate-700 px-2 text-sm font-semibold text-ink ${teacher ? 'bg-pitch' : 'bg-paper'}`}
+            className={`inline-flex min-h-[44px] min-w-[44px] items-center justify-center gap-1.5 rounded-lg border border-slate-700 px-2 text-sm font-semibold ${teacher ? 'bg-pitch text-on-accent' : 'bg-paper text-ink'}`}
           >
-            <GraduationCap className="hidden h-5 w-5 sm:block" aria-hidden />
-            {t('Modo docente')}
+            <GraduationCap className="h-5 w-5" aria-hidden />
+            <span className="hidden sm:inline">{t('Modo docente')}</span>
           </button>
-          <a href={`${locale === 'en' ? '/' : '/en/'}${languageHash}`} lang={locale === 'en' ? 'es' : 'en'} hrefLang={locale === 'en' ? 'es' : 'en'} aria-label={locale === 'en' ? 'ES — Español' : 'EN — English'} className="grid min-h-[44px] min-w-[44px] place-items-center rounded-lg font-mono text-sm font-semibold text-ink hover:bg-paper">
-            {locale === 'en' ? 'ES' : 'EN'}
-          </a>
+          {languages.filter((language) => language.locale !== locale).map(({ locale: id, path, label, lang }) => (
+            <a key={id} href={`${path}${languageHash}`} lang={lang} hrefLang={lang} aria-label={label} className="grid min-h-[44px] min-w-[44px] place-items-center rounded-lg font-mono text-sm font-semibold uppercase text-ink hover:bg-paper">
+              {id}
+            </a>
+          ))}
           <button
             type="button"
             className="grid min-h-[44px] min-w-[44px] place-items-center rounded-lg text-slate-300 hover:bg-slate-800 xl:hidden"

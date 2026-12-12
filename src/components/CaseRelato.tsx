@@ -41,9 +41,9 @@ const plays: MatchPlay[] = [
 ]
 
 const chip: Record<Tone, string> = {
-  pitch: 'bg-pitch text-ink',
+  pitch: 'bg-pitch text-on-accent',
   var: 'bg-var text-ink',
-  alert: 'bg-alert text-white',
+  alert: 'bg-alert text-on-alert',
   slate: 'bg-slate-700 text-ink',
 }
 
@@ -72,7 +72,7 @@ export default function CaseRelato() {
           {t("Durante años corrió por una cancha de tierra con la camiseta de un club de inferiores. No llegó a primera: se lesionó, trabajó de repartidor, volvió al barrio. Nunca tuvo una causa penal.")}
         </p>
         <div className="relative mt-5 rounded-lg bg-white p-5 text-ink shadow-[0_12px_32px_rgba(0,0,0,0.12)]">
-          <span className="font-tv absolute -top-3 right-4 rotate-2 rounded-sm border-2 border-alert bg-white px-2 py-0.5 text-xs font-bold uppercase text-alert">
+          <span className="font-tv absolute -top-3 right-4 rotate-2 rounded-sm border-2 border-alert bg-white px-2 py-0.5 text-xs font-bold uppercase text-alert-ink">
             {t("Caso hipotético")}
           </span>
           <p className="font-mono text-xs text-slate-400">{t("Expte. N° 0089/26 · Juzgado de Garantías")}</p>
@@ -132,7 +132,7 @@ export default function CaseRelato() {
               <div className="flex-1">
                 <p className="text-sm font-semibold text-ink">
                   {t(f.label)}{' '}
-                  <span className={`font-tv ml-1 rounded-sm px-1.5 py-0.5 text-xs font-bold uppercase ${f.kind === 'erroneo' ? 'bg-alert text-white' : 'bg-var text-ink'}`}>
+                  <span className={`font-tv ml-1 rounded-sm px-1.5 py-0.5 text-xs font-bold uppercase ${f.kind === 'erroneo' ? 'bg-alert text-on-alert' : 'bg-var text-ink'}`}>
                     {f.kind === 'erroneo' ? t("Dato erróneo") : <GlossaryTerm term="proxy" />}
                   </span>
                 </p>
@@ -225,12 +225,12 @@ export default function CaseRelato() {
       <div className="space-y-4">
         <p>{t("Minuto noventa y dos. El juez pide un cuarto intermedio. Cuando vuelve, no dice que el algoritmo miente: dice algo más preciso.")}</p>
         <div className="relative rounded-lg bg-white p-5 text-ink shadow-[0_12px_32px_rgba(0,0,0,0.12)]">
-          <span className="font-tv absolute -top-3 right-4 rotate-2 rounded-sm border-2 border-alert bg-white px-2 py-0.5 text-xs font-bold uppercase text-alert">
+          <span className="font-tv absolute -top-3 right-4 rotate-2 rounded-sm border-2 border-alert bg-white px-2 py-0.5 text-xs font-bold uppercase text-alert-ink">
             {t("Caso hipotético")}
           </span>
           <p className="font-mono text-xs text-slate-400">{t("Extracto de la resolución · Audiencia de medidas de coerción")}</p>
           <p className="font-tv text-lg font-extrabold uppercase tracking-wide">{t("Resuelvo")}</p>
-          <p className="mt-1 text-lg font-semibold"><mark className="bg-pitch px-1 text-ink">{t("I. RECHAZAR el pedido de prisión preventiva.")}</mark> {t("Mateo continuará el proceso en libertad.")}</p>
+          <p className="mt-1 text-lg font-semibold"><mark className="bg-pitch px-1 text-on-accent">{t("I. RECHAZAR el pedido de prisión preventiva.")}</mark> {t("Mateo continuará el proceso en libertad.")}</p>
           <p className="mt-1">{t("II. Excluir el informe algorítmico como fundamento de la medida de coerción.")}</p>
         </div>
         <button
@@ -276,7 +276,7 @@ export default function CaseRelato() {
         <p className="font-serif text-lg italic text-slate-100">
           {t("Mateo sale del juzgado bajo la lluvia. En la vereda, un nene juega a la pelota contra una pared. Mateo hace una gambeta imaginaria y sigue caminando. Su futuro permanece abierto.")}
         </p>
-        <a href="#balanza" className="mt-3 inline-flex min-h-[44px] items-center gap-2 rounded-lg bg-pitch px-3 font-semibold text-ink hover:bg-pitch-soft">
+        <a href="#balanza" className="mt-3 inline-flex min-h-[44px] items-center gap-2 rounded-lg bg-pitch px-3 font-semibold text-on-accent hover:bg-pitch-soft">
           {t("Probar qué pasa al quitar variables")} <ArrowRight className="h-4 w-4 shrink-0" aria-hidden />
         </a>
       </>
@@ -298,7 +298,7 @@ export default function CaseRelato() {
             ref={primaryControl}
             type="button"
             onClick={() => dispatch('primary')}
-            className="inline-flex min-h-[44px] items-center gap-2 rounded-lg bg-ink px-3 text-sm font-semibold text-white hover:bg-slate-200"
+            className="inline-flex min-h-[44px] items-center gap-2 rounded-lg bg-ink px-3 text-sm font-semibold text-inverse hover:bg-slate-200"
           >
             {finished ? <RotateCcw className="h-4 w-4" aria-hidden /> : playing ? <Pause className="h-4 w-4" aria-hidden /> : <Play className="h-4 w-4" aria-hidden />}
             {finished ? t("Repetir el partido") : playing ? t("Pausar") : mode === 'ready' ? t("Iniciar relato") : t("Reanudar")}
@@ -318,7 +318,7 @@ export default function CaseRelato() {
         <div className="grid gap-6 lg:grid-cols-[minmax(0,4fr)_minmax(0,7fr)]">
           {/* Compact live bar (mobile) */}
           <div className="-mx-5 flex items-center gap-3 border-y border-slate-700 bg-paper/95 px-5 py-2.5 lg:hidden">
-            <span className="font-tv flex items-center gap-1.5 rounded-sm bg-alert px-2 py-0.5 text-sm font-bold uppercase text-white">
+            <span className="font-tv flex items-center gap-1.5 rounded-sm bg-alert px-2 py-0.5 text-sm font-bold uppercase text-on-alert">
               {status}
             </span>
             <span className="font-mono text-base font-bold tabular-nums text-ink">{t(current.minute)}</span>
@@ -329,7 +329,7 @@ export default function CaseRelato() {
 
           {/* Live scoreboard */}
           <aside className="hidden h-fit overflow-hidden rounded-xl border-2 border-slate-700 bg-paper lg:sticky lg:top-36 lg:block">
-            <div className="font-tv flex items-center justify-between bg-alert px-4 py-2 text-lg font-bold uppercase tracking-wider text-white">
+            <div className="font-tv flex items-center justify-between bg-alert px-4 py-2 text-lg font-bold uppercase tracking-wider text-on-alert">
               <span className="flex items-center gap-2">
                 {status} {t("· Sala VAR")}
               </span>

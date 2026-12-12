@@ -1,27 +1,30 @@
 import AxeBuilder from '@axe-core/playwright'
 import { expect, test } from '@playwright/test'
 
-for (const [path, teacherLabel] of [['/', 'Modo docente'], ['/en/', 'Teaching mode']]) {
+for (const [path, teacherLabel] of [['/', 'Modo docente'], ['/en/', 'Teaching mode'], ['/pt/', 'Modo docente']]) {
   for (const width of [390, 1280]) {
-    test(`axe: ${path} at ${width}px, default and teaching mode with definition open`, async ({ page }) => {
-      await page.setViewportSize({ width, height: 844 })
-      await page.goto(path)
-      await page.evaluate(() => document.fonts.ready)
-      const audit = async (state) => {
-        const { violations } = await new AxeBuilder({ page })
-          .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa'])
-          .analyze()
-        const details = violations.map(({ id, nodes }) => ({ id, nodes: nodes.map(({ target, failureSummary }) => ({ target, failureSummary })) }))
-        console.log(`axe ${path} ${width}px ${state}: ${violations.length}`)
-        expect.soft(details, state).toEqual([])
-      }
-      await audit('default')
-      await page.getByRole('button', { name: teacherLabel }).click()
-      await audit('teaching mode')
-      await page.locator('button[popovertarget]').first().click()
-      await expect(page.locator(':popover-open')).toBeVisible()
-      await audit('teaching mode and open definition')
-    })
+    for (const colorScheme of ['light', 'dark']) {
+      test(`axe: ${path} at ${width}px in ${colorScheme}, default and teaching mode with definition open`, async ({ page }) => {
+        await page.emulateMedia({ colorScheme })
+        await page.setViewportSize({ width, height: 844 })
+        await page.goto(path)
+        await page.evaluate(() => document.fonts.ready)
+        const audit = async (state) => {
+          const { violations } = await new AxeBuilder({ page })
+            .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa'])
+            .analyze()
+          const details = violations.map(({ id, nodes }) => ({ id, nodes: nodes.map(({ target, failureSummary }) => ({ target, failureSummary })) }))
+          console.log(`axe ${path} ${width}px ${colorScheme} ${state}: ${violations.length}`)
+          expect.soft(details, state).toEqual([])
+        }
+        await audit('default')
+        await page.getByRole('button', { name: teacherLabel }).click()
+        await audit('teaching mode')
+        await page.locator('button[popovertarget]').first().click()
+        await expect(page.locator(':popover-open')).toBeVisible()
+        await audit('teaching mode and open definition')
+      })
+    }
   }
 }
 

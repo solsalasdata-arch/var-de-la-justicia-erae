@@ -42,13 +42,15 @@ test('publica metadatos coherentes e imagen social sin ejecutar React', async ({
 test('publica metadatos ingleses y alternativos recíprocos sin JavaScript', async ({ page, request }) => {
   const es = 'https://var-de-la-justicia-erae.vercel.app/'
   const en = `${es}en/`
-  for (const path of ['/', '/en/']) {
+  const pt = `${es}pt/`
+  for (const [path, url] of [['/', es], ['/pt/', pt], ['/en/', en]]) {
     await page.goto(path)
     await expect(page.locator('link[hreflang="es"]')).toHaveAttribute('href', es)
     await expect(page.locator('link[hreflang="en"]')).toHaveAttribute('href', en)
+    await expect(page.locator('link[hreflang="pt"]')).toHaveAttribute('href', pt)
     await expect(page.locator('link[hreflang="x-default"]')).toHaveAttribute('href', es)
     const schema = JSON.parse(await page.locator('script[type="application/ld+json"]').textContent())
-    expect(schema).toMatchObject({ '@context': 'https://schema.org', '@type': 'WebPage', url: path === '/' ? es : en })
+    expect(schema).toMatchObject({ '@context': 'https://schema.org', '@type': 'WebPage', url })
     expect((await page.title()).length).toBeLessThanOrEqual(60)
     const description = await page.locator('meta[name="description"]').getAttribute('content')
     expect(description.length).toBeGreaterThanOrEqual(120)
@@ -73,9 +75,9 @@ test('publica metadatos ingleses y alternativos recíprocos sin JavaScript', asy
   const sitemap = await (await request.get('/sitemap.xml')).text()
   expect(sitemap).toContain('xmlns:xhtml="http://www.w3.org/1999/xhtml"')
   const entries = [...sitemap.matchAll(/<url>([\s\S]*?)<\/url>/g)]
-  expect(entries).toHaveLength(2)
+  expect(entries).toHaveLength(3)
   for (const entry of entries) {
-    for (const [language, href] of [['es', es], ['en', en], ['x-default', es]]) {
+    for (const [language, href] of [['es', es], ['en', en], ['pt', pt], ['x-default', es]]) {
       expect(entry[1]).toContain(`<xhtml:link rel="alternate" hreflang="${language}" href="${href}" />`)
     }
   }
