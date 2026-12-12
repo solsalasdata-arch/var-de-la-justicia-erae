@@ -1,5 +1,16 @@
 import { expect, test } from '@playwright/test'
 
+test('the built theme CSS avoids modern-only color functions', async ({ page }) => {
+  await page.goto('/')
+  const stylesheets = await page.locator('link[rel="stylesheet"]').evaluateAll((links) => links.map((link) => link.href))
+  expect(stylesheets.length).toBeGreaterThan(0)
+  for (const url of stylesheets) {
+    const response = await page.request.get(url)
+    expect(response.ok()).toBeTruthy()
+    expect(await response.text()).not.toMatch(/light-dark\(|rgb\(\s*from\b/i)
+  }
+})
+
 for (const [path, label] of [['/', 'Modo oscuro'], ['/en/', 'Dark mode'], ['/pt/', 'Modo escuro']]) {
   test(`uses the system theme and persists manual selection on ${path}`, async ({ page }) => {
     await page.emulateMedia({ colorScheme: 'dark' })

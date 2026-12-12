@@ -17,44 +17,116 @@
 }
 
 :root {
-  --night: light-dark(#e9e8e4, #17181A);
-  --mist: light-dark(#f3f2ef, #202123);
-  --paper: light-dark(#ffffff, #27292B);
-  --white: light-dark(#ffffff, #27292B);
-  --ink: light-dark(#111214, #F2F1ED);
-  --slate-100: light-dark(#141517, #EFEEEA);
-  --slate-200: light-dark(#24262a, #E3E2DE);
-  --slate-300: light-dark(#3c3f43, #D4D4CD);
-  --slate-400: light-dark(#64686c, #BABBB5);
-  --slate-500: light-dark(#878b8e, #A8AAA6);
-  --slate-600: light-dark(#a7aaac, #797C79);
-  --slate-700: light-dark(#cdcfcf, #525551);
-  --slate-800: light-dark(#dcddda, #414440);
-  --slate-850: light-dark(#f7f7f5, #282A29);
-  --slate-900: light-dark(#efefec, #232524);
-  --var: light-dark(#d4d4cf, #464A43);
-  --var-soft: light-dark(#3f4245, #D5D8D1);
-  --pitch-deep: light-dark(#4d7c0f, #D7F23A);
-  --alert-soft: light-dark(#b4122b, #FF9CAC);
-  --alert-ink: light-dark(#c8102e, #FF9CAC);
-  --inverse: light-dark(#ffffff, #161719);
-  --kick-inverse: light-dark(#ff7a35, #95300A);
+  color-scheme: light;
+  --night: 233 232 228;
+  --mist: 243 242 239;
+  --paper: 255 255 255;
+  --white: 255 255 255;
+  --ink: 17 18 20;
+  --slate-100: 20 21 23;
+  --slate-200: 36 38 42;
+  --slate-300: 60 63 67;
+  --slate-400: 100 104 108;
+  --slate-500: 135 139 142;
+  --slate-600: 167 170 172;
+  --slate-700: 205 207 207;
+  --slate-800: 220 221 218;
+  --slate-850: 247 247 245;
+  --slate-900: 239 239 236;
+  --var: 212 212 207;
+  --var-soft: 63 66 69;
+  --pitch-deep: 77 124 15;
+  --alert-soft: 180 18 43;
+  --alert-ink: 200 16 46;
+  --inverse: 255 255 255;
+  --kick-inverse: 255 122 53;
+  --headline-start: #9A9DA0;
+  --headline-mid: #55585C;
+  --floodlight-center: rgba(255, 255, 255, 0.95);
+  --floodlight-edge: rgba(215, 242, 58, 0.18);
+  --floodlight-top: #f1f0ed;
+  --floodlight-bottom: #e3e2de;
+  --led-background: rgba(255, 255, 255, 0.6);
+  --led-dot: rgba(17, 18, 20, 0.06);
 }
 
 @media screen {
-  :root[data-theme="dark"] { color-scheme: dark; }
+  :root[data-theme="dark"] {
+    color-scheme: dark;
+    --night: 23 24 26;
+    --mist: 32 33 35;
+    --paper: 39 41 43;
+    --white: 39 41 43;
+    --ink: 242 241 237;
+    --slate-100: 239 238 234;
+    --slate-200: 227 226 222;
+    --slate-300: 212 212 205;
+    --slate-400: 186 187 181;
+    --slate-500: 168 170 166;
+    --slate-600: 121 124 121;
+    --slate-700: 82 85 81;
+    --slate-800: 65 68 64;
+    --slate-850: 40 42 41;
+    --slate-900: 35 37 36;
+    --var: 70 74 67;
+    --var-soft: 213 216 209;
+    --pitch-deep: 215 242 58;
+    --alert-soft: 255 156 172;
+    --alert-ink: 255 156 172;
+    --inverse: 22 23 25;
+    --kick-inverse: 149 48 10;
+    --headline-start: #DADCD5;
+    --headline-mid: #C2C6BC;
+    --floodlight-center: #3C3F38;
+    --floodlight-edge: rgba(215, 242, 58, 0.08);
+    --floodlight-top: #202123;
+    --floodlight-bottom: #191A1C;
+    --led-background: #222426;
+    --led-dot: rgba(255, 255, 255, 0.08);
+  }
 }
 
 @media screen and (prefers-color-scheme: dark) {
-  :root:not([data-theme]) { color-scheme: dark; }
+  :root:not([data-theme]) {
+    color-scheme: dark;
+    --night: 23 24 26;
+    --mist: 32 33 35;
+    --paper: 39 41 43;
+    --white: 39 41 43;
+    --ink: 242 241 237;
+    --slate-100: 239 238 234;
+    --slate-200: 227 226 222;
+    --slate-300: 212 212 205;
+    --slate-400: 186 187 181;
+    --slate-500: 168 170 166;
+    --slate-600: 121 124 121;
+    --slate-700: 82 85 81;
+    --slate-800: 65 68 64;
+    --slate-850: 40 42 41;
+    --slate-900: 35 37 36;
+    --var: 70 74 67;
+    --var-soft: 213 216 209;
+    --pitch-deep: 215 242 58;
+    --alert-soft: 255 156 172;
+    --alert-ink: 255 156 172;
+    --inverse: 22 23 25;
+    --kick-inverse: 149 48 10;
+    --headline-start: #DADCD5;
+    --headline-mid: #C2C6BC;
+    --floodlight-center: #3C3F38;
+    --floodlight-edge: rgba(215, 242, 58, 0.08);
+    --floodlight-top: #202123;
+    --floodlight-bottom: #191A1C;
+    --led-background: #222426;
+    --led-dot: rgba(255, 255, 255, 0.08);
+  }
 }
 
 @layer base {
   html {
     scroll-behavior: smooth;
     scroll-padding-top: 5rem;
-    color-scheme: light;
-    scrollbar-color: var(--slate-600) var(--night);
+    scrollbar-color: rgb(var(--slate-600)) rgb(var(--night));
   }
   body {
     @apply bg-night font-sans text-slate-300 antialiased;
@@ -63,7 +135,7 @@
     @apply bg-pitch/60 text-on-accent;
   }
   :focus-visible {
-    outline: 2px solid var(--ink);
+    outline: 2px solid rgb(var(--ink));
     outline-offset: 3px;
     border-radius: 0.5rem;
   }
@@ -92,7 +164,7 @@
     @apply bg-gradient-to-b from-slate-500 via-slate-300 to-ink bg-clip-text font-serif text-3xl font-bold uppercase leading-[1.02] tracking-tight text-transparent sm:text-4xl lg:text-5xl;
   }
   .headline-gradient {
-    @apply bg-gradient-to-b from-[light-dark(#9A9DA0,#DADCD5)] via-[light-dark(#55585C,#C2C6BC)] to-ink bg-clip-text text-transparent;
+    @apply bg-gradient-to-b from-[color:var(--headline-start)] via-[color:var(--headline-mid)] to-ink bg-clip-text text-transparent;
   }
   .frost {
     @apply border border-white/80 bg-white/55 shadow-[0_24px_60px_-28px_rgba(17,18,20,0.4)] backdrop-blur-xl;
@@ -160,13 +232,13 @@
 @layer utilities {
   .tv-floodlights {
     background:
-      radial-gradient(55% 60% at 50% 40%, light-dark(rgba(255, 255, 255, 0.95), #3C3F38), transparent 70%),
-      radial-gradient(80% 70% at 50% 110%, light-dark(rgba(215, 242, 58, 0.18), rgba(215, 242, 58, 0.08)), transparent 70%),
-      linear-gradient(180deg, light-dark(#f1f0ed, #202123) 0%, light-dark(#e3e2de, #191A1C) 100%);
+      radial-gradient(55% 60% at 50% 40%, var(--floodlight-center), transparent 70%),
+      radial-gradient(80% 70% at 50% 110%, var(--floodlight-edge), transparent 70%),
+      linear-gradient(180deg, var(--floodlight-top) 0%, var(--floodlight-bottom) 100%);
   }
   .tv-led {
-    background-color: light-dark(rgba(255, 255, 255, 0.6), #222426);
-    background-image: radial-gradient(light-dark(rgba(17, 18, 20, 0.06), rgba(255, 255, 255, 0.08)) 1px, transparent 1.4px);
+    background-color: var(--led-background);
+    background-image: radial-gradient(var(--led-dot) 1px, transparent 1.4px);
     background-size: 6px 6px;
   }
   .tv-rise {
