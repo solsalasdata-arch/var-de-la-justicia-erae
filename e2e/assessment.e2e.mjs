@@ -26,3 +26,20 @@ for (const [path, section, check, wrong, right, teacher] of [
     await expect(quiz.getByRole('complementary')).toBeVisible()
   })
 }
+
+test('reveals feedback below the viewport without moving keyboard focus', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 })
+  await page.emulateMedia({ reducedMotion: 'reduce' })
+  await page.goto('/#autoevaluacion')
+  const question = page.getByRole('region', { name: 'Autoevaluación' }).getByRole('group').last()
+  await question.getByRole('radio').first().press('Space')
+  const submit = question.getByRole('button', { name: 'Comprobar respuesta' })
+  await submit.focus()
+  await submit.evaluate((button) => window.scrollBy({
+    top: button.getBoundingClientRect().bottom - window.innerHeight + 2,
+    behavior: 'instant',
+  }))
+  await submit.press('Enter')
+  await expect(question.getByRole('status')).toBeInViewport({ ratio: 1 })
+  await expect(submit).toBeFocused()
+})

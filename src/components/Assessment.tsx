@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useLayoutEffect, useRef, useState } from 'react'
 import { questions } from '../data/assessment'
 import { useTranslation } from '../i18n'
 import TeacherPrompt from './TeacherPrompt'
@@ -7,6 +7,11 @@ function Question({ question, index }: { question: typeof questions[number]; ind
   const t = useTranslation()
   const [choice, setChoice] = useState<number | null>(null)
   const [checked, setChecked] = useState(false)
+  const feedback = useRef<HTMLParagraphElement>(null)
+
+  useLayoutEffect(() => {
+    if (checked) feedback.current?.scrollIntoView({ block: 'nearest' })
+  }, [checked])
 
   return (
     <fieldset className="rounded-xl border border-slate-700 bg-paper p-4 sm:p-5">
@@ -20,11 +25,14 @@ function Question({ question, index }: { question: typeof questions[number]; ind
           {t(option)}
         </label>
       ))}
-      <button type="button" disabled={choice === null} onClick={() => setChecked(true)}
+      <button type="button" disabled={choice === null} onClick={() => {
+        if (checked) feedback.current?.scrollIntoView({ block: 'nearest' })
+        else setChecked(true)
+      }}
         className="mt-3 min-h-[44px] rounded-lg border border-slate-700 px-3 font-semibold text-ink hover:bg-mist disabled:cursor-not-allowed disabled:opacity-60">
         {t('Comprobar respuesta')}
       </button>
-      <p role="status" className="mt-2 text-sm">
+      <p ref={feedback} role="status" className="mt-2 text-sm">
         {checked && <><strong>{choice === question.answer ? t('Respuesta correcta.') : t('Todavía no.')}</strong> {t(question.feedback)}</>}
       </p>
     </fieldset>
