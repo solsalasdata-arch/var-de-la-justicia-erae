@@ -99,6 +99,8 @@ test('traduce los textos de la monografía sin renombrar las fuentes jurídicas'
   await expect(page.locator('#autoras').getByText(/Your technical insight into artificial intelligence.*Monograph acknowledgements/)).toBeVisible()
   await page.getByRole('button', { name: /Argentine law/ }).click()
   await expect(page.getByRole('link', { name: 'Official text: Art. 18 CN' })).toBeVisible()
+  await expect(page.getByText('Amendment to the CPPF (Federal Code of Criminal Procedure)')).toBeVisible()
+  await expect(page.getByRole('link', { name: 'Official text: Ley 27.785' })).toBeVisible()
 })
 
 test('conserva Glosario al cambiar de idioma en una pantalla alta', async ({ page }) => {

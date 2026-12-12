@@ -17,6 +17,7 @@ test('the English catalog covers Spanish source keys without orphan keys or chan
     ...pillars.flatMap(({ title, tagline, summary, checks, question }) => [title, title.replace('Revisabilidad ', ''), tagline, summary, ...checks, question]),
     ...precedents.flatMap(({ court, topic, summary, takeaway }) => [court, topic, summary, takeaway]),
     ...norms.flatMap(({ id, detail }) => id === 'cn18' ? [] : [detail]),
+    ...norms.filter(({ id }) => id === 'ley27785').map(({ scope }) => scope),
   ])
   for (const file of readdirSync('src', { recursive: true }).map(String)) {
     if (!/\.tsx?$/.test(file) || file.includes('.test.') || file === 'messages.en.ts') continue
