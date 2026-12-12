@@ -84,7 +84,15 @@ test.describe('WebGL', () => {
 
     await page.getByRole('link', { name: 'Balanza 3D' }).click()
     await expect(page.getByText(/Arrastrá para girar/)).toBeVisible({ timeout: sceneReadyTimeout })
-    await page.getByRole('button', { name: 'Girar balanza a la izquierda' }).click()
+    const rotateScale = page.getByRole('button', { name: 'Girar balanza a la izquierda' })
+    await rotateScale.scrollIntoViewIfNeeded()
+    const rotateBox = await rotateScale.boundingBox()
+    const scaleCanvas = page.locator('#balanza canvas')
+    await expect.poll(() => scaleCanvas.evaluate((canvas, y) => {
+      const { left } = canvas.getBoundingClientRect()
+      return document.elementFromPoint(left + 24, y) === canvas
+    }, rotateBox.y + rotateBox.height / 2)).toBe(true)
+    await rotateScale.click()
     await expect(page.locator('#balanza output')).toHaveText('Ángulo: −30°')
     await page.locator('#balanza canvas').dispatchEvent('webglcontextlost')
     await expect(page.getByText(/Arrastrá para girar/)).toHaveCount(0)
